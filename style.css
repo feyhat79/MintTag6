@@ -171,6 +171,9 @@ html, body {
 .card-garden::before { background: #2f9e44; }
 .card-street::before { background: #e8590c; }
 .card-circuit::before { background: #0284c7; }
+.card-virus::before { background: #2563eb; }
+.card-magic::before { background: #b45309; }
+.card-sudoku::before { background: #15803d; }
 
 .card-top {
     display: flex;
@@ -198,6 +201,9 @@ html, body {
 .card-garden .station-tag { background: #e6f7ea; }
 .card-street .station-tag { background: #fff0e3; }
 .card-circuit .station-tag { background: #e0f2fe; }
+.card-virus .station-tag { background: #e0e7ff; }
+.card-magic .station-tag { background: #fef3c7; }
+.card-sudoku .station-tag { background: #dcfce7; }
 
 .scribble-note {
     font-family: "MeineHandschrift", cursive, sans-serif;

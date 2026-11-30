@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Zauberschule – Stockwerk-Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="magic-glow" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" width="32" height="32">
+                        <rect x="4" y="4" width="28" height="28" rx="7" fill="#231a12" stroke="#f59e0b" stroke-width="1.8"/>
+                        <rect x="8" y="10" width="9" height="16" rx="1.5" fill="#d9a05b" stroke="#6b3e14" stroke-width="1.4"/>
+                        <rect x="19" y="10" width="9" height="16" rx="1.5" fill="#d9a05b" stroke="#6b3e14" stroke-width="1.4"/>
+                        <path d="M13 18 Q18 11 23 18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="2.5 2"/>
+                        <circle cx="23" cy="18" r="2.2" fill="#38bdf8"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Zauberschule</h1>
+                    <p class="subtitle">Finde den schnellsten Weg für Zauberschüler Ron von Feld A nach Feld B</p>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Stationen</a>
+                <button type="button" class="btn btn-secondary btn-compact" id="theme-btn" aria-label="Farbschema wechseln">
+                    <span aria-hidden="true">☀️</span> Hell
+                </button>
+                <button type="button" class="btn btn-secondary btn-compact" id="story-btn">
+                    <span aria-hidden="true">📖</span> Auftrag
+                </button>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="panel maze-panel" aria-label="Stockwerk-Pläne">
+                <div class="panel-header">
+                    <div>
+                        <h2 id="maze-title">Original-Schloss (6 × 6 Felder, 2 Stockwerke)</h2>
+                        <p class="panel-hint" id="maze-hint">
+                            Tippe auf ein angrenzendes freies Feld (+1 s) oder auf das gestrichelte Feld im anderen Stockwerk (+5 s).
+                        </p>
+                    </div>
+                    <div class="header-tools">
+                        <div class="mode-switch" role="group" aria-label="Variante wählen">
+                            <button type="button" class="mode-pill" data-mode="intro">Einstieg (4×4)</button>
+                            <button type="button" class="mode-pill active" data-mode="main">Original (6×6)</button>
+                            <button type="button" class="mode-pill" data-mode="random">Zufall (6×6)</button>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-compact hidden" id="new-random-btn">
+                            <span aria-hidden="true">🎲</span> Neues Schloss
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-compact" id="undo-btn">
+                            ◀ Zurück
+                        </button>
+                        <button type="button" class="btn btn-ghost btn-compact" id="reset-btn">
+                            <span aria-hidden="true">↺</span> Neu starten
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Aktionsleiste -->
+                <div class="action-bar">
+                    <div class="legend-row">
+                        <span class="legend-chip"><span class="swatch-ron">🧙</span> Rons Position</span>
+                        <span class="legend-chip"><span class="swatch-ghost"></span> Gleiches Feld anderes Stockwerk</span>
+                        <span class="legend-chip"><span class="swatch-wall"></span> Mauer</span>
+                    </div>
+
+                    <button type="button" class="btn btn-primary btn-compact" id="warp-btn">
+                        ↕ Stockwerk wechseln (+5 s)
+                    </button>
+                </div>
+
+                <!-- Zwei Stockwerke -->
+                <div class="floors-grid" id="floors-grid">
+                    <div class="floor-card" id="floor-card-0">
+                        <div class="floor-header">
+                            <span class="floor-badge">Stockwerk 1 (Unten)</span>
+                            <span class="floor-active-tag" id="active-tag-0">Ron ist hier</span>
+                        </div>
+                        <div class="maze-board-wrap">
+                            <div class="maze-board" id="board-0"></div>
+                        </div>
+                    </div>
+
+                    <div class="floor-card" id="floor-card-1">
+                        <div class="floor-header">
+                            <span class="floor-badge">Stockwerk 2 (Oben)</span>
+                            <span class="floor-active-tag hidden" id="active-tag-1">Ron ist hier</span>
+                        </div>
+                        <div class="maze-board-wrap">
+                            <div class="maze-board" id="board-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bottom-grid">
+                <div class="bottom-left-col">
+                    <div class="panel result-panel" aria-live="polite">
+                        <div class="result-banner neutral" id="result-banner">
+                            <span class="result-icon" id="result-icon">🪄</span>
+                            <div class="result-copy">
+                                <strong id="result-title">Starte bei Feld A!</strong>
+                                <p id="result-desc">
+                                    Steuere Ron per Klick/Tipp (oder Pfeiltasten + Leertaste) bis zu Feld B. Jeder Schritt kostet 1 s, jeder Stockwerkwechsel 5 s.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel log-panel">
+                        <h3>Dein Weg</h3>
+                        <div class="path-chips" id="path-chips"></div>
+                    </div>
+                </div>
+
+                <aside class="panel stats-panel" aria-label="Zeiterfassung">
+                    <h3>Zeit &amp; Rekord</h3>
+                    <div class="stats-stack">
+                        <div class="progress-summary">
+                            <span class="progress-label">Aktuelle Zeit:</span>
+                            <strong id="stat-time">0 s</strong>
+                        </div>
+                        <div class="progress-summary">
+                            <span class="progress-label">Schritte (1 s):</span>
+                            <strong id="stat-steps">0</strong>
+                        </div>
+                        <div class="progress-summary">
+                            <span class="progress-label">Wechsel (5 s):</span>
+                            <strong id="stat-warps">0</strong>
+                        </div>
+                        <div class="progress-summary">
+                            <span class="progress-label">Deine Bestzeit:</span>
+                            <strong id="stat-best">–</strong>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Auftrag -->
+    <div class="modal-backdrop hidden" id="story-modal" role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="story-modal-title">🪄 Zauberschule</h2>
+                <button type="button" class="icon-close" data-close-modal="story-modal" aria-label="Schließen">✕</button>
+            </div>
+            <div class="modal-body story-body">
+                <p>
+                    Die Zauberschule hat zwei Stockwerke, die genau übereinander liegen. Beide sind in quadratische Felder eingeteilt, und zwischen einigen Feldern stehen dicke Wände.
+                </p>
+                <blockquote class="quest-box">
+                    <strong>Regeln &amp; dein Auftrag:</strong><br>
+                    1. Zauberschüler Ron braucht <strong>1 Sekunde</strong>, um auf demselben Stockwerk ein Feld weiterzugehen (nicht durch Wände!).<br>
+                    2. Er kann jederzeit zum <strong>exakt gleichen Feld im anderen Stockwerk</strong> wechseln – das dauert <strong>5 Sekunden</strong>.<br>
+                    <strong>Ziel:</strong> Finde die <strong>kürzeste Zeit in Sekunden</strong> von Feld <strong>A</strong> zu Feld <strong>B</strong>!
+                </blockquote>
+                <p class="story-tip">
+                    <em>Tipp:</em> Manchmal spart ein Stockwerkwechsel eine lange Mauer-Sackgasse – probiere verschiedene Abkürzungen aus und vergleiche deine Zeiten!
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close-modal="story-modal">Los geht’s!</button>
+            </div>
+        </div>
+    </div>
+
+    <script defer src="app.js"></script>
+</body>
+</html>

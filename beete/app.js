@@ -125,7 +125,7 @@
         pruned.sort((a, b) => popCount(b) - popCount(a));
 
         for (let limit = 1; limit <= flowers.length; limit++) {
-            if (canCover(pruned, 0, 0, flowerMaskAll, limit)) {
+            if (canCover(pruned, 0, flowerMaskAll, limit)) {
                 return limit;
             }
         }
@@ -142,17 +142,17 @@
         return count;
     }
 
-    function canCover(masks, startIdx, covered, target, remaining) {
+    function canCover(masks, covered, target, remaining) {
         if (covered === target) return true;
         if (remaining === 0) return false;
 
-        // Nächstes ungedecktes Blumenbeet wählen -> reduziert Verzweigung drastisch
+        // Nächstes ungedecktes Blumenbeet wählen -> alle Masken prüfen, die es abdecken
         const missing = target & ~covered;
         const firstMissingBit = missing & -missing;
 
-        for (let i = startIdx; i < masks.length; i++) {
+        for (let i = 0; i < masks.length; i++) {
             if ((masks[i] & firstMissingBit) === 0) continue;
-            if (canCover(masks, i + 1, covered | masks[i], target, remaining - 1)) {
+            if (canCover(masks, covered | masks[i], target, remaining - 1)) {
                 return true;
             }
         }
@@ -388,7 +388,7 @@
             return;
         }
 
-        if (used === level.optimal) {
+        if (used <= level.optimal) {
             statusBadgeEl.textContent = `Optimal (${used}) ✓`;
             setBanner(
                 "success",

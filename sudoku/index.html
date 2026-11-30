@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tannen-Sudoku – Biber-Blick-Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="forest-glow" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" width="32" height="32">
+                        <rect x="4" y="4" width="28" height="28" rx="7" fill="#1b2b1e" stroke="#4ade80" stroke-width="1.8"/>
+                        <polygon points="11,26 15,15 19,26" fill="#22c55e"/>
+                        <polygon points="18,26 23,10 28,26" fill="#16a34a"/>
+                        <rect x="14" y="26" width="2" height="3" fill="#92400e"/>
+                        <rect x="22" y="26" width="2" height="3" fill="#92400e"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Tannen-Sudoku</h1>
+                    <p class="subtitle">Pflanze Tannen in drei (oder vier) Höhen so, dass alle Sicht-Schilder stimmen</p>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Stationen</a>
+                <button type="button" class="btn btn-secondary btn-compact" id="theme-btn" aria-label="Farbschema wechseln">
+                    <span aria-hidden="true">☀️</span> Hell
+                </button>
+                <button type="button" class="btn btn-secondary btn-compact" id="story-btn">
+                    <span aria-hidden="true">📖</span> Auftrag
+                </button>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="panel forest-panel" aria-label="Tannenfeld">
+                <div class="panel-header">
+                    <div>
+                        <h2 id="board-title">Original-Aufgabe (3 × 3 Felder)</h2>
+                        <p class="panel-hint" id="board-hint">
+                            Wähle unten eine Tannengröße aus und tippe in ein Feld. Tippe auf ein Holzschild, um den Biber-Blick zu testen!
+                        </p>
+                    </div>
+                    <div class="header-tools">
+                        <div class="mode-switch" role="group" aria-label="Variante wählen">
+                            <button type="button" class="mode-pill active" data-mode="main">Original (3×3)</button>
+                            <button type="button" class="mode-pill" data-mode="random3">Zufall (3×3)</button>
+                            <button type="button" class="mode-pill" data-mode="random4">Profi (4×4)</button>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-compact hidden" id="new-random-btn">
+                            <span aria-hidden="true">🎲</span> Neues Rätsel
+                        </button>
+                        <button type="button" class="btn btn-ghost btn-compact" id="clear-btn">
+                            <span aria-hidden="true">🗑️</span> Leeren
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hauptbereich: Spielfeld links, Tannen-Auswahl & Biber-Sichtcheck rechts -->
+                <div class="sudoku-layout">
+                    <div class="board-stage">
+                        <div class="tree-palette" id="tree-palette" role="group" aria-label="Tannengröße wählen"></div>
+                        <div class="clue-board-wrap">
+                            <div class="clue-board" id="clue-board"></div>
+                        </div>
+                    </div>
+
+                    <aside class="sight-panel" aria-label="Biber-Sichtcheck">
+                        <div class="sight-header">
+                            <h3>🦫 Biber-Sichtcheck</h3>
+                            <span class="sight-badge" id="sight-badge">Schild anklicken</span>
+                        </div>
+                        <p class="sight-desc" id="sight-desc">
+                            Klicke auf eines der Holzschilder rund um das Feld, um von der Seite zu sehen, welche Tannen ein Biber erkennt und welche verdeckt sind.
+                        </p>
+                        <div class="sight-stage" id="sight-stage"></div>
+                    </aside>
+                </div>
+            </section>
+
+            <section class="bottom-grid">
+                <div class="bottom-left-col">
+                    <div class="panel result-panel" aria-live="polite">
+                        <div class="result-banner neutral" id="result-banner">
+                            <span class="result-icon" id="result-icon">🌲</span>
+                            <div class="result-copy">
+                                <strong id="result-title">Pflanze deine ersten Tannen!</strong>
+                                <p id="result-desc">
+                                    In jeder Zeile und jeder Spalte darf jede Tannengröße (1, 2, 3) genau einmal stehen.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tip-box">
+                        <span class="tip-icon-badge" aria-hidden="true">💡</span>
+                        <div class="tip-content">
+                            <strong class="tip-heading">Merksatz für den Blick</strong>
+                            <p>
+                                Steht die <strong>größte Tanne</strong> ganz vorne, siehst du dahinter nichts mehr (Schild = <strong>1</strong>). Siehst du dagegen <strong>alle Tannen</strong> (Schild = 3 bzw. 4), müssen sie von klein nach groß aufsteigend stehen!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="panel stats-panel" aria-label="Fortschritt">
+                    <h3>Dein Stand</h3>
+                    <div class="stats-stack">
+                        <div class="progress-summary">
+                            <span class="progress-label">Gepflanzte Tannen:</span>
+                            <strong id="stat-filled">0 / 9</strong>
+                        </div>
+                        <div class="progress-summary">
+                            <span class="progress-label">Zeilen/Spalten:</span>
+                            <strong id="stat-latin">–</strong>
+                        </div>
+                        <div class="progress-summary">
+                            <span class="progress-label">Schilder erfüllt:</span>
+                            <strong id="stat-clues">0 / 4</strong>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Auftrag -->
+    <div class="modal-backdrop hidden" id="story-modal" role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="story-modal-title">🌲 3×3-Tannen-Sudoku</h2>
+                <button type="button" class="icon-close" data-close-modal="story-modal" aria-label="Schließen">✕</button>
+            </div>
+            <div class="modal-body story-body">
+                <p>
+                    Biber pflanzen Tannen in Reihen. Die Tannen haben unterschiedliche Höhen (<strong>1 = klein, 2 = mittel, 3 = groß</strong>).
+                </p>
+                <blockquote class="quest-box">
+                    <strong>Regeln &amp; dein Auftrag:</strong><br>
+                    1. In jeder <strong>Zeile</strong> und jeder <strong>Spalte</strong> gibt es jede Tannengröße genau <strong>einmal</strong>.<br>
+                    2. Schaut ein Biber vom Rand aus in eine Reihe, verdecken höhere Tannen alle niedrigeren Tannen dahinter.<br>
+                    3. Die Zahl auf einem <strong>Schild</strong> verrät, wie viele Tannen der Biber von genau dieser Stelle aus sehen kann.<br>
+                    <strong>Ziel:</strong> Verteile alle Tannen auf die richtigen Felder!
+                </blockquote>
+                <p class="story-tip">
+                    <em>Tipp:</em> Tippe jederzeit auf ein Schild am Rand, um im <strong>Biber-Sichtcheck</strong> direkt zu testen, welche Tannen sich gegenseitig verdecken!
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close-modal="story-modal">Los geht’s!</button>
+            </div>
+        </div>
+    </div>
+
+    <script defer src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Computerviren – Netz-Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="net-glow" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" width="32" height="32">
+                        <rect x="4" y="4" width="28" height="28" rx="7" fill="#131c2e" stroke="#60a5fa" stroke-width="1.8"/>
+                        <line x1="11" y1="14" x2="25" y2="14" stroke="#64748b" stroke-width="2"/>
+                        <line x1="11" y1="14" x2="18" y2="24" stroke="#64748b" stroke-width="2"/>
+                        <line x1="25" y1="14" x2="18" y2="24" stroke="#64748b" stroke-width="2"/>
+                        <circle cx="11" cy="14" r="4" fill="#2563eb"/>
+                        <circle cx="25" cy="14" r="4" fill="#ef4444"/>
+                        <circle cx="18" cy="24" r="4" fill="#94a3b8"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Computerviren</h1>
+                    <p class="subtitle">Verfolge, wie sich BlueBug und RedRaptor Tag für Tag im Netz ausbreiten</p>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Stationen</a>
+                <button type="button" class="btn btn-secondary btn-compact" id="theme-btn" aria-label="Farbschema wechseln">
+                    <span aria-hidden="true">☀️</span> Hell
+                </button>
+                <button type="button" class="btn btn-secondary btn-compact" id="story-btn">
+                    <span aria-hidden="true">📖</span> Auftrag
+                </button>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="panel net-panel" aria-label="Computernetz">
+                <div class="panel-header">
+                    <div>
+                        <h2 id="net-title">Original-Netz (17 Knoten) · Plättchen legen</h2>
+                        <p class="panel-hint" id="net-hint">
+                            Wähle ein Plättchen und lege die neuen Infektionen für den nächsten Tag direkt auf die Knoten.
+                        </p>
+                    </div>
+                    <div class="header-tools">
+                        <div class="mode-switch" role="group" aria-label="Variante wählen">
+                            <button type="button" class="mode-pill" data-mode="intro">Einstieg (Sim)</button>
+                            <button type="button" class="mode-pill active" data-mode="main">Original (Legen)</button>
+                            <button type="button" class="mode-pill" data-mode="lab">Labor (Frei)</button>
+                        </div>
+                        <button type="button" class="btn btn-ghost btn-compact" id="reset-btn">
+                            <span aria-hidden="true">↺</span> Zurücksetzen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Werkzeuge / Simulator-Steuerung -->
+                <div class="toolbar-row">
+                    <!-- Lege-Werkzeuge (für Original-Modus & Labor-Setup) -->
+                    <div class="tool-group" id="token-palette" role="group" aria-label="Plättchen wählen">
+                        <button type="button" class="token-btn active" data-tool="blue">
+                            <span class="dot blue"></span> BlueBug
+                        </button>
+                        <button type="button" class="token-btn" data-tool="red">
+                            <span class="dot red"></span> RedRaptor
+                        </button>
+                        <button type="button" class="token-btn" data-tool="off">
+                            <span class="dot off">⊗</span> Überlastet
+                        </button>
+                        <button type="button" class="token-btn" data-tool="none">
+                            <span class="dot empty"></span> Entfernen
+                        </button>
+                    </div>
+
+                    <!-- Schritt-Steuerung -->
+                    <div class="sim-controls">
+                        <span class="day-pill" id="day-pill">Tag 0</span>
+                        <button type="button" class="btn btn-secondary btn-compact hidden" id="prev-day-btn">
+                            ◀ Vorheriger Tag
+                        </button>
+                        <button type="button" class="btn btn-primary btn-compact hidden" id="next-day-btn">
+                            Nächster Tag ▶
+                        </button>
+                        <button type="button" class="btn btn-primary btn-compact" id="check-day-btn">
+                            ✓ Tag 1 prüfen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Netzplan -->
+                <div class="net-stage">
+                    <div class="net-legend">
+                        <span class="legend-item"><span class="dot small empty"></span> Gesund</span>
+                        <span class="legend-item"><span class="dot small blue"></span> BlueBug</span>
+                        <span class="legend-item"><span class="dot small red"></span> RedRaptor</span>
+                        <span class="legend-item"><span class="dot small off">⊗</span> Abgeschaltet (beide Viren)</span>
+                    </div>
+
+                    <div class="graph-scroll">
+                        <div class="graph-canvas" id="graph-canvas">
+                            <svg class="graph-edges" id="graph-edges" aria-hidden="true"></svg>
+                            <div class="graph-nodes" id="graph-nodes"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bottom-grid">
+                <div class="bottom-left-col">
+                    <div class="panel result-panel" aria-live="polite">
+                        <div class="result-banner neutral" id="result-banner">
+                            <span class="result-icon" id="result-icon">🦠</span>
+                            <div class="result-copy">
+                                <strong id="result-title">Plane Tag 1 im Computernetz!</strong>
+                                <p id="result-desc">
+                                    Start (Tag 0): Knoten 1 hat BlueBug (blau), Knoten 2 hat RedRaptor (rot). Überlege, welche Knoten am Morgen von Tag 1 neu infiziert oder überlastet werden.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tip-box">
+                        <span class="tip-icon-badge" aria-hidden="true">💡</span>
+                        <div class="tip-content">
+                            <strong class="tip-heading">Wichtige Regel</strong>
+                            <p>
+                                Erhält ein Knoten <strong>beide Viren</strong>, schaltet er sich nach einigen Stunden ab (<strong>⊗</strong>). An den <strong>folgenden Tagen</strong> kann sich von dort kein Virus mehr weiter ausbreiten!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="panel stats-panel" aria-label="Statusübersicht">
+                    <h3>Netz-Status</h3>
+                    <div class="stats-stack">
+                        <div class="progress-summary">
+                            <span class="progress-label">Aktueller Stand:</span>
+                            <strong id="stat-day">Tag 0</strong>
+                        </div>
+                        <div class="progress-summary">
+                            <span class="progress-label">BlueBug / RedRaptor:</span>
+                            <strong id="stat-viruses">1 / 1</strong>
+                        </div>
+                        <div class="progress-summary">
+                            <span class="progress-label">Abgeschaltet (⊗):</span>
+                            <strong id="stat-off">0</strong>
+                        </div>
+                        <div class="progress-summary">
+                            <span class="progress-label">Erreichte Knoten:</span>
+                            <strong id="stat-total">2 / 17</strong>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Auftrag -->
+    <div class="modal-backdrop hidden" id="story-modal" role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="story-modal-title">🦠 Computerviren</h2>
+                <button type="button" class="icon-close" data-close-modal="story-modal" aria-label="Schließen">✕</button>
+            </div>
+            <div class="modal-body story-body">
+                <p>
+                    In einem Computernetz haben sich zwei Netzknoten mit Computerviren infiziert: Knoten <strong>1</strong> mit dem Virus <strong>BlueBug</strong> (blau), Knoten <strong>2</strong> mit dem Virus <strong>RedRaptor</strong> (rot).
+                </p>
+                <blockquote class="quest-box">
+                    <strong>Regeln &amp; dein Auftrag:</strong><br>
+                    1. Immer am Morgen breiten sich beide Viren aus: Jedes Virus infiziert alle <strong>direkt verbundenen Nachbarknoten</strong>.<br>
+                    2. Ist ein Knoten mit <strong>beiden Viren</strong> infiziert, schaltet er wegen Überlastung ab (<strong>⊗</strong>). Von dort breiten sich an den <strong>folgenden Tagen</strong> keine Viren mehr aus.<br>
+                    <strong>Fragen:</strong> Wie viele Tage dauert es, bis alle Knoten infiziert oder abgeschaltet sind? Welchen Zustand haben dann die Knoten <strong>6, 13, 14 und 16</strong>?
+                </blockquote>
+                <p class="story-tip">
+                    <em>Tipp:</em> Im Modus <strong>Einstieg (Sim)</strong> kannst du die Ausbreitung an einem kleinen Netz Schritt für Schritt beobachten. Im Modus <strong>Original (Legen)</strong> legst du selbst Tag für Tag die Plättchen!
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close-modal="story-modal">Los geht’s!</button>
+            </div>
+        </div>
+    </div>
+
+    <script defer src="app.js"></script>
+</body>
+</html>
