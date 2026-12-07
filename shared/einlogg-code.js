@@ -482,9 +482,9 @@
             }
 
             case 11: {
-                // MC-Test (Informatik): metric = richtige Antworten (0..5), jeweils -2 Pkt. Abzug
+                // MC-Test (Informatik): metric = richtige Antworten (0..5), jeweils -1 Pkt. Abzug
                 const correct = Math.max(0, Math.min(5, metric | 0));
-                const pts = -(correct * 2);
+                const pts = -correct;
                 const status = correct >= 4 ? "ok" : correct >= 2 ? "partial" : "wrong";
                 return {
                     status,

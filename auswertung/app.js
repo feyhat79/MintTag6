@@ -37,11 +37,11 @@
             { label: "✕ Falsche Schaltung (10 Pkt.)", value: "falsch" },
         ],
         11: [
-            { label: "★ 5/5 richtig (−10 Pkt.)", value: "5" },
-            { label: "✓ 4/5 richtig (−8 Pkt.)", value: "4" },
-            { label: "✓ 3/5 richtig (−6 Pkt.)", value: "3" },
-            { label: "2/5 richtig (−4 Pkt.)", value: "2" },
-            { label: "1/5 richtig (−2 Pkt.)", value: "1" },
+            { label: "★ 5/5 richtig (−5 Pkt.)", value: "5" },
+            { label: "✓ 4/5 richtig (−4 Pkt.)", value: "4" },
+            { label: "✓ 3/5 richtig (−3 Pkt.)", value: "3" },
+            { label: "2/5 richtig (−2 Pkt.)", value: "2" },
+            { label: "1/5 richtig (−1 Pkt.)", value: "1" },
             { label: "0/5 richtig (0 Pkt.)", value: "0" },
         ],
     };
