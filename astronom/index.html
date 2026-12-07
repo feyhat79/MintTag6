@@ -22,13 +22,13 @@
                     </svg>
                 </div>
                 <div class="brand-text">
-                    <h1>Die Notiz des Astronomen</h1>
-                    <p class="subtitle">Übe Gitter-Code und Caesar-Scheibe – die echte Nachricht knackst du danach auf Papier!</p>
+                    <h1>2. Entschlüsseln (Notiz des Astronomen)</h1>
+                    <p class="subtitle">Knackt die Nachricht analog – tragt am Ende eure Lösung ein (Hilfsmittel unten optional aufklappbar).</p>
                 </div>
             </div>
 
             <div class="topbar-actions">
-                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Stationen</a>
+                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Laufzettel</a>
                 <button type="button" class="btn btn-secondary btn-compact" id="theme-btn" aria-label="Farbschema wechseln">
                     <span aria-hidden="true">☀️</span> Hell
                 </button>
@@ -38,8 +38,52 @@
             </div>
         </header>
 
-        <!-- Modus-Auswahl -->
-        <nav class="tab-bar" role="tablist" aria-label="Bereiche">
+        <!-- Echte Prüfung einloggen (Arbeitsblatt -> A2-Code) -->
+        <section class="panel exam-submit-card" id="astro-exam-card" aria-label="Echte Nachricht einloggen">
+            <div class="exam-submit-head">
+                <div>
+                    <h2>🔒 Entschlüsselte Nachricht einloggen</h2>
+                    <p class="panel-hint">
+                        Habt ihr die geheime Nachricht entschlüsselt? Tragt eure <strong>4 Lösungswörter</strong> ein, um euren A2-Code zu erzeugen – oder meldet, falls ihr es nicht geschafft habt:
+                    </p>
+                </div>
+            </div>
+            <div class="exam-words-grid">
+                <label class="exam-word-field">
+                    <span>Wort 1</span>
+                    <input type="text" id="exam-word-1" maxlength="20" autocomplete="off" placeholder="1. Wort">
+                </label>
+                <label class="exam-word-field">
+                    <span>Wort 2</span>
+                    <input type="text" id="exam-word-2" maxlength="20" autocomplete="off" placeholder="2. Wort">
+                </label>
+                <label class="exam-word-field">
+                    <span>Wort 3</span>
+                    <input type="text" id="exam-word-3" maxlength="20" autocomplete="off" placeholder="3. Wort">
+                </label>
+                <label class="exam-word-field">
+                    <span>Wort 4</span>
+                    <input type="text" id="exam-word-4" maxlength="20" autocomplete="off" placeholder="4. Wort">
+                </label>
+            </div>
+            <div class="exam-submit-actions">
+                <button type="button" class="btn btn-primary" id="exam-astro-lock-btn">🔒 Lösung einloggen &amp; Code erzeugen</button>
+                <button type="button" class="btn btn-secondary" id="exam-astro-fail-btn">❌ Nicht geschafft – Code erzeugen</button>
+                <span class="exam-submit-feedback" id="exam-astro-feedback" aria-live="polite"></span>
+            </div>
+        </section>
+
+        <div id="astro-laufzettel-anchor"></div>
+
+        <!-- Optionale digitale Hilfsmittel (einklappbar) -->
+        <details class="panel optional-tools-details" id="optional-tools-details">
+            <summary class="optional-tools-summary">
+                <span>🔧 Optionales Hilfsmittel: 3 Gitter, digitale Caesar-Scheibe &amp; Übungslabor öffnen</span>
+                <span class="optional-tools-badge">Aufklappen</span>
+            </summary>
+            <div class="optional-tools-body">
+                <!-- Modus-Auswahl -->
+                <nav class="tab-bar" role="tablist" aria-label="Bereiche">
             <button type="button" class="tab-btn active" id="tab-train" role="tab" aria-selected="true">
                 <span aria-hidden="true">🕵️</span> Verfahren üben (3 Stufen)
             </button>
@@ -242,6 +286,8 @@
 
             <div class="encode-output" id="encode-output"></div>
         </section>
+            </div>
+        </details>
     </div>
 
     <!-- Modal: Auftrag -->
@@ -272,6 +318,8 @@
         </div>
     </div>
 
+    <script defer src="../shared/einlogg-code.js"></script>
+    <script defer src="../shared/laufzettel.js"></script>
     <script defer src="app.js"></script>
 </body>
 </html>

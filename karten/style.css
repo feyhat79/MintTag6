@@ -1119,3 +1119,89 @@ html, body {
         padding: 8px 12px;
     }
 }
+
+.exam-submit-card {
+    padding: 16px;
+    border: 1.5px solid rgba(247, 196, 84, 0.55);
+}
+
+.exam-submit-card h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    color: #f7c454;
+}
+
+.exam-submit-desc {
+    margin: 0 0 12px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    opacity: 0.9;
+}
+
+.exam-submit-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.exam-submit-row input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.55);
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+[data-theme="light"] .exam-submit-row input {
+    background: #ffffff;
+}
+
+.exam-submit-feedback {
+    margin: 8px 0 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    min-height: 1.1em;
+}
+
+.analog-main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.analog-info-panel {
+    padding: 20px;
+}
+
+.analog-info-panel h2 {
+    margin: 0 0 8px;
+    font-size: 1.18rem;
+}
+
+.analog-info-panel p {
+    margin: 0 0 12px;
+    line-height: 1.55;
+    opacity: 0.92;
+}
+
+.analog-rule-box {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(247, 196, 84, 0.12);
+    border: 1px dashed rgba(247, 196, 84, 0.5);
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.analog-input-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.analog-input-row input {
+    max-width: 280px;
+}

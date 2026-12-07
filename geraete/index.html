@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Haushaltsgeräte – Schaltplan-Simulator</title>
+    <title>5. Haushaltsgeräte – Schaltplan-Simulator</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,16 +22,13 @@
                     </svg>
                 </div>
                 <div class="brand-text">
-                    <h1>Haushaltsgeräte</h1>
+                    <h1>5. Haushaltsgeräte</h1>
                     <p class="subtitle">Finde heraus, welche Knöpfe genau die gewünschten Geräte einschalten</p>
                 </div>
             </div>
 
             <div class="topbar-actions">
-                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Stationen</a>
-                <button type="button" class="btn btn-secondary btn-compact" id="theme-btn" aria-label="Farbschema wechseln">
-                    <span aria-hidden="true">☀️</span> Hell
-                </button>
+                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Laufzettel</a>
                 <button type="button" class="btn btn-secondary btn-compact" id="story-btn">
                     <span aria-hidden="true">📖</span> Auftrag
                 </button>
@@ -42,19 +39,18 @@
             <section class="panel circuit-panel" aria-label="Schaltplan">
                 <div class="panel-header">
                     <div>
-                        <h2 id="circuit-title">Original-Aufgabe: Fernseher &amp; Kaffeemaschine</h2>
+                        <h2 id="circuit-title">Übung: Nur den Fernseher einschalten</h2>
                         <p class="panel-hint" id="circuit-goal-text">
-                            Ziel: Am Ende sollen <strong>nur der Fernseher und die Kaffeemaschine</strong> eingeschaltet sein.
+                            Ziel: Am Ende soll <strong>nur der Fernseher</strong> eingeschaltet sein.
                         </p>
                     </div>
                     <div class="header-tools">
-                        <div class="mode-switch" role="group" aria-label="Variante wählen">
-                            <button type="button" class="mode-pill" data-mode="intro">Einstieg</button>
-                            <button type="button" class="mode-pill active" data-mode="main">Original</button>
-                            <button type="button" class="mode-pill" data-mode="random">Zufall</button>
+                        <div class="mode-switch" role="group" aria-label="Modus wählen">
+                            <button type="button" class="mode-pill active" data-mode="intro">Übung (andere Kabel)</button>
+                            <button type="button" class="mode-pill" data-mode="main">Prüfung (Blind · 1 Versuch)</button>
                         </div>
-                        <button type="button" class="btn btn-secondary btn-compact hidden" id="new-random-btn">
-                            <span aria-hidden="true">🎲</span> Neues Ziel
+                        <button type="button" class="btn btn-secondary btn-compact" id="new-random-btn">
+                            <span aria-hidden="true">🎲</span> Neues Übungsziel
                         </button>
                         <button type="button" class="btn btn-ghost btn-compact" id="reset-btn">
                             <span aria-hidden="true">↺</span> Alles ausschalten
@@ -67,22 +63,22 @@
                     <div class="circuit-board" id="circuit-board">
                         <svg class="wiring-svg" id="wiring-svg" aria-hidden="true"></svg>
 
-                        <!-- Obere Knöpfe: B, C, A (genau wie in der Vorlage) -->
+                        <!-- Obere Knöpfe: B, C, A -->
                         <div class="switch-row top-switches">
                             <button type="button" class="switch-btn sw-B" data-switch="B" style="grid-column: 1 / span 2;">
                                 <span class="sw-led" aria-hidden="true"></span>
                                 <span class="sw-letter">B</span>
-                                <span class="sw-count" id="count-B">AUS · 0×</span>
+                                <span class="sw-count" id="count-B">AUS</span>
                             </button>
                             <button type="button" class="switch-btn sw-C" data-switch="C" style="grid-column: 3;">
                                 <span class="sw-led" aria-hidden="true"></span>
                                 <span class="sw-letter">C</span>
-                                <span class="sw-count" id="count-C">AUS · 0×</span>
+                                <span class="sw-count" id="count-C">AUS</span>
                             </button>
                             <button type="button" class="switch-btn sw-A" data-switch="A" style="grid-column: 5;">
                                 <span class="sw-led" aria-hidden="true"></span>
                                 <span class="sw-letter">A</span>
-                                <span class="sw-count" id="count-A">AUS · 0×</span>
+                                <span class="sw-count" id="count-A">AUS</span>
                             </button>
                         </div>
 
@@ -96,60 +92,32 @@
                             <button type="button" class="switch-btn sw-D" data-switch="D" style="grid-column: 2 / span 2;">
                                 <span class="sw-led" aria-hidden="true"></span>
                                 <span class="sw-letter">D</span>
-                                <span class="sw-count" id="count-D">AUS · 0×</span>
+                                <span class="sw-count" id="count-D">AUS</span>
                             </button>
                             <button type="button" class="switch-btn sw-E" data-switch="E" style="grid-column: 4;">
                                 <span class="sw-led" aria-hidden="true"></span>
                                 <span class="sw-letter">E</span>
-                                <span class="sw-count" id="count-E">AUS · 0×</span>
+                                <span class="sw-count" id="count-E">AUS</span>
                             </button>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <section class="bottom-grid">
-                <div class="bottom-left-col">
-                    <div class="panel result-panel" aria-live="polite">
-                        <div class="result-banner neutral" id="result-banner">
-                            <span class="result-icon" id="result-icon">🔌</span>
-                            <div class="result-copy">
-                                <strong id="result-title">Zu Beginn sind alle 5 Geräte ausgeschaltet!</strong>
-                                <p id="result-desc">
-                                    Tippe einen der Knöpfe A bis E an, um alle verbundenen Geräte umzuschalten. Fahre über einen Knopf, um seine Kabel zu markieren.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="tip-box">
-                        <span class="tip-icon-badge" aria-hidden="true">💡</span>
-                        <div class="tip-content">
-                            <strong class="tip-heading">Wichtiger Denk-Tipp</strong>
-                            <p>
-                                Die Reihenfolge der Knöpfe ist egal – und drückst du denselben Knopf <strong>zweimal</strong>, hebt sich seine Wirkung wieder auf! Entscheidend ist nur, ob ein Gerät <strong>ungerade oft</strong> umgeschaltet wurde.
-                            </p>
-                        </div>
+            <!-- Ergebnis & Einloggen (minimalistisch, volle Breite) -->
+            <section class="panel result-panel" aria-live="polite">
+                <div class="result-banner neutral" id="result-banner">
+                    <span class="result-icon" id="result-icon">🔌</span>
+                    <div class="result-copy">
+                        <strong id="result-title">Zu Beginn sind alle 5 Geräte ausgeschaltet!</strong>
+                        <p id="result-desc">
+                            Tippe einen der Knöpfe A bis E an, um alle verbundenen Geräte umzuschalten. Fahre über einen Knopf, um seine Kabel zu markieren.
+                        </p>
                     </div>
                 </div>
-
-                <aside class="panel tip-panel" aria-label="Schalt-Übersicht">
-                    <h3>Schalt-Status</h3>
-                    <div class="stats-stack">
-                        <div class="progress-summary">
-                            <span class="progress-label">Aktive Knöpfe:</span>
-                            <strong id="active-switches">Keine</strong>
-                        </div>
-                        <div class="progress-summary">
-                            <span class="progress-label">Eingeschaltete Geräte:</span>
-                            <strong id="on-count">0 / 5</strong>
-                        </div>
-                        <div class="progress-summary">
-                            <span class="progress-label">Ziel-Check:</span>
-                            <strong id="status-badge">Noch offen</strong>
-                        </div>
-                    </div>
-                </aside>
+                <button type="button" class="btn btn-primary hidden" id="lock-circuit-btn" style="width:100%;margin-top:12px;">
+                    🔒 Schaltung einloggen &amp; G7-Code erhalten
+                </button>
             </section>
         </main>
     </div>
@@ -170,13 +138,10 @@
                     Ausgeschaltete werden eingeschaltet – und eingeschaltete werden wieder ausgeschaltet!
                 </p>
                 <blockquote class="quest-box">
-                    <strong>Beispiel &amp; dein Auftrag:</strong><br>
-                    Zu Beginn sind alle Geräte aus. Drückt man z. B. <strong>A, C und E</strong>, wird der Staubsauger zuerst ein-, dann aus- und wieder eingeschaltet.<br>
-                    <strong>Ziel:</strong> Welche Knöpfe muss Bruno drücken, damit am Ende <strong>nur der Fernseher und die Kaffeemaschine</strong> eingeschaltet sind?
+                    <strong>Dein Auftrag:</strong><br>
+                    1. Verstehe das Prinzip in der <strong>Übung</strong> (Achtung: dort liegen andere Kabel als in der Prüfung!).<br>
+                    2. Wechsle dann in die <strong>Prüfung (Blind)</strong>: Wähle dort die Knöpfe so, dass am Ende <strong>nur der Fernseher und die Kaffeemaschine</strong> eingeschaltet sind, und logge deine Schaltung ein!
                 </blockquote>
-                <p class="story-tip">
-                    <em>Hinweis:</em> Probiere verschiedene Kombinationen aus und beobachte genau, welche Geräte jeweils ein- und ausgeschaltet werden.
-                </p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" data-close-modal="story-modal">Los geht’s!</button>
@@ -184,6 +149,8 @@
         </div>
     </div>
 
+    <script defer src="../shared/einlogg-code.js"></script>
+    <script defer src="../shared/laufzettel.js"></script>
     <script defer src="app.js"></script>
 </body>
 </html>

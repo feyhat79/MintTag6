@@ -5,8 +5,10 @@
     const MAX_PER_PAN = 4;
     const TILT_ANGLE = 11; // Grad
     const BEAM_RADIUS = 175; // SVG-Abstand Drehpunkt -> Haken
+    const EXAM_STORAGE_KEY = "minttag_donnerkugeln_exam_v1";
 
     const state = {
+        mode: "practice", // "practice" | "exam"
         heavyIndex: 0,
         // 'tray' | 'left' | 'right'
         locations: Array(BALL_COUNT).fill("tray"),
@@ -23,7 +25,7 @@
         currentAngle: 0,
         scaleAnimId: null,
         roundNumber: 1,
-        // Abgeschlossene Runden: { round, weighings, won, lucky }
+        // Abgeschlossene Runden (nur Übung): { round, weighings, won, lucky }
         completedRounds: [],
         bestWeighings: null,
         pickedGuessIndex: null,
@@ -59,21 +61,19 @@
     const newGameBtn = document.getElementById("new-game-btn");
 
     const weighCountEl = document.getElementById("weigh-count");
-    const currentRoundNumEl = document.getElementById("current-round-num");
-    const bestScoreEl = document.getElementById("best-score");
     const lastResultBox = document.getElementById("last-result-box");
     const resultIconEl = document.getElementById("result-icon");
     const resultTitleEl = document.getElementById("result-title");
     const resultDetailEl = document.getElementById("result-detail");
     const historyListEl = document.getElementById("history-list");
 
-    const roundBadgesEl = document.getElementById("round-badges");
+    const modePracticeBtn = document.getElementById("mode-practice-btn");
+    const modeExamBtn = document.getElementById("mode-exam-btn");
     const masteryCardEl = document.getElementById("mastery-card");
     const masteryTitleEl = document.getElementById("mastery-title");
     const masteryDescEl = document.getElementById("mastery-desc");
     const openCertBtn = document.getElementById("open-cert-btn");
 
-    const themeBtn = document.getElementById("theme-btn");
     const storyBtn = document.getElementById("story-btn");
     const storyModal = document.getElementById("story-modal");
     const guessModal = document.getElementById("guess-modal");
@@ -88,22 +88,7 @@
     const toastEl = document.getElementById("toast");
 
     let toastTimer = null;
-
-    function applyTheme(theme) {
-        state.theme = theme === "light" ? "light" : "dark";
-        if (state.theme === "light") {
-            document.documentElement.setAttribute("data-theme", "light");
-            themeBtn.innerHTML = '<span aria-hidden="true">🌙</span> Dunkel';
-        } else {
-            document.documentElement.removeAttribute("data-theme");
-            themeBtn.innerHTML = '<span aria-hidden="true">☀️</span> Hell';
-        }
-        try {
-            localStorage.setItem("donnerkugeln-theme", state.theme);
-        } catch (_) {
-            // Ignorieren, falls Speicher blockiert ist
-        }
-    }
+    let laufzettelCtrl = null;
 
     function updateScaleIndicators(mode) {
         scaleIndLeft.classList.toggle("active", mode === "left");
@@ -186,9 +171,62 @@
         });
     }
 
+    // --- Prüfung Persistenz & Strategie-Prüfung ---
+    function loadExamData() {
+        try {
+            const raw = localStorage.getItem(EXAM_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function saveExamData() {
+        if (state.mode !== "exam") return;
+        try {
+            localStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify({
+                heavyIndex: state.heavyIndex,
+                weighings: state.weighings,
+                history: state.history,
+                weighedBalls: Array.from(state.weighedBalls),
+                ruledOut: Array.from(state.ruledOut),
+                gameActive: state.gameActive,
+                pickedGuessIndex: state.pickedGuessIndex,
+            }));
+        } catch (_) {}
+    }
+
+    function getRemainingCandidates(history) {
+        const candidates = [];
+        for (let k = 0; k < BALL_COUNT; k++) {
+            let matchesAll = true;
+            for (const step of history) {
+                const lw = step.left.reduce((s, idx) => s + (idx === k ? 11 : 10), 0);
+                const rw = step.right.reduce((s, idx) => s + (idx === k ? 11 : 10), 0);
+                const simResult = lw > rw ? "left" : rw > lw ? "right" : "equal";
+                if (simResult !== step.result) {
+                    matchesAll = false;
+                    break;
+                }
+            }
+            if (matchesAll) candidates.push(k);
+        }
+        return candidates;
+    }
+
+    function isPerfectThreeSplit(history) {
+        if (history.length !== 2) return false;
+        const w1 = history[0];
+        const w2 = history[1];
+        if (w1.left.length !== 3 || w1.right.length !== 3) return false;
+        if (w2.left.length !== 1 || w2.right.length !== 1) return false;
+        return getRemainingCandidates(history).length === 1;
+    }
+
     // --- Spielinitialisierung ---
     function startNewRound(incrementRoundNumber = false) {
         if (state.isAnimating) return;
+        if (state.mode === "exam") return;
         if (incrementRoundNumber) {
             state.roundNumber += 1;
         }
@@ -250,7 +288,7 @@
             ball.classList.add("selected");
         }
 
-        if (!state.gameActive) {
+        if (!state.gameActive && state.mode === "practice") {
             if (index === state.heavyIndex) {
                 ball.classList.add("is-heavy-revealed");
             } else if (state.pickedGuessIndex === index) {
@@ -312,8 +350,6 @@
 
     function renderControlsAndStatus() {
         weighCountEl.textContent = String(state.weighings);
-        currentRoundNumEl.textContent = String(state.roundNumber);
-        bestScoreEl.textContent = state.bestWeighings !== null ? `${state.bestWeighings} W.` : "–";
 
         const leftCount = state.leftOrder.length;
         const rightCount = state.rightOrder.length;
@@ -327,8 +363,14 @@
         noteModeBtn.setAttribute("aria-pressed", String(state.noteMode));
         traySectionEl.classList.toggle("note-mode-active", state.noteMode);
 
+        if (modePracticeBtn) modePracticeBtn.classList.toggle("active", state.mode === "practice");
+        if (modeExamBtn) modeExamBtn.classList.toggle("active", state.mode === "exam");
+        newGameBtn.classList.toggle("hidden", state.mode === "exam");
+
         if (!state.gameActive) {
-            balanceHintEl.textContent = "Runde beendet – tippe auf „Neues Spiel“ für die nächste Probe.";
+            balanceHintEl.textContent = state.mode === "exam"
+                ? "Prüfung abgeschlossen – zeige deinen D3-Code der Lehrkraft."
+                : "Runde beendet – tippe auf „Neues Spiel“ für die nächste Probe.";
             balanceHintEl.className = "balance-status-hint";
             newGameBtn.classList.remove("btn-ghost");
             newGameBtn.classList.add("btn-primary");
@@ -439,21 +481,11 @@
     }
 
     function renderRoundBadges() {
+        if (state.mode === "exam") {
+            masteryCardEl.classList.add("hidden");
+            return;
+        }
         const validWins = state.completedRounds.filter((r) => r.won && !r.lucky);
-        const pills = roundBadgesEl.querySelectorAll(".round-pill");
-
-        pills.forEach((pill, i) => {
-            pill.classList.remove("won", "optimal");
-            const win = validWins[i];
-            if (win) {
-                pill.textContent = `${win.weighings}✓`;
-                pill.title = `Spiel ${i + 1}: mit ${win.weighings} Wiegungen gelöst`;
-                pill.classList.add(win.weighings === 2 ? "optimal" : "won");
-            } else {
-                pill.textContent = String(i + 1);
-                pill.title = `Spiel ${i + 1} noch offen`;
-            }
-        });
 
         if (validWins.length >= 3) {
             masteryCardEl.classList.remove("hidden");
@@ -829,6 +861,9 @@
             );
         }
 
+        if (state.mode === "exam") {
+            saveExamData();
+        }
         state.isAnimating = false;
         renderAll();
     }
@@ -841,8 +876,9 @@
         confirmGuessBtn.disabled = true;
 
         const wText = state.weighings === 1 ? "1 Wiegung" : `${state.weighings} Wiegungen`;
-        guessInfoText.innerHTML =
-            `Du hast bisher <strong>${wText}</strong> durchgeführt. Tippe auf die Kugel, in der der Sternensplitter steckt:`;
+        guessInfoText.innerHTML = state.mode === "exam"
+            ? `<strong>Prüfungs-Modus (1 Versuch):</strong> Du hast bisher <strong>${wText}</strong> durchgeführt. Mit deiner Wahl wird das Ergebnis eingeloggt und dein D3-Code erzeugt!`
+            : `Du hast bisher <strong>${wText}</strong> durchgeführt. Tippe auf die Kugel, in der der Sternensplitter steckt:`;
 
         guessGridEl.innerHTML = "";
         for (let i = 0; i < BALL_COUNT; i++) {
@@ -868,12 +904,45 @@
 
         const guessed = state.pickedGuessIndex;
         const won = guessed === state.heavyIndex;
-        const lucky = won && state.weighings <= 1;
+        const candidates = getRemainingCandidates(state.history);
+        const perfect = won && isPerfectThreeSplit(state.history);
+        const proven = won && candidates.length === 1 && (perfect || state.weighings >= 3);
+        const lucky = won && !proven;
 
         state.gameActive = false;
         state.noteMode = false;
         state.selectedTray.clear();
         guessModal.classList.add("hidden");
+
+        if (state.mode === "exam") {
+            saveExamData();
+            let code = "";
+            if (window.MintEinlogg && !hasLockedLaufzettelCode()) {
+                if (perfect) {
+                    code = window.MintEinlogg.generateCode(3, true, 2);
+                } else if (proven) {
+                    code = window.MintEinlogg.generateCode(3, true, Math.min(9, state.weighings));
+                } else {
+                    code = window.MintEinlogg.generateCode(3, false, won ? 1 : 2);
+                }
+                window.MintLaufzettel.recordResult(3, {
+                    code,
+                    summary: `${state.weighings} Wiegungen · Kugel ${guessed + 1}`,
+                });
+            } else if (hasLockedLaufzettelCode()) {
+                code = window.MintLaufzettel.getState().entries[3].code;
+            }
+
+            setResultBox(
+                "neutral",
+                "🔒",
+                `Prüfung abgeschlossen! Code: ${code}`,
+                "Euer Ergebnis wurde im Laufzettel unten gespeichert. Zeigt den Code der Lehrkraft!"
+            );
+            renderAll();
+            if (laufzettelCtrl) laufzettelCtrl.refresh();
+            return;
+        }
 
         state.completedRounds.push({
             round: state.roundNumber,
@@ -882,7 +951,7 @@
             lucky
         });
 
-        if (won && !lucky) {
+        if (won && proven) {
             if (state.bestWeighings === null || state.weighings < state.bestWeighings) {
                 state.bestWeighings = state.weighings;
             }
@@ -893,22 +962,22 @@
                 setResultBox(
                     "won",
                     "🍀",
-                    `Treffer! Kugel ${guessed + 1} war es – aber war das Glück?`,
-                    `Mit nur ${state.weighings} Wiegung kann man bei 9 Kugeln noch nicht sicher sein. Teste eine Strategie, die garantiert klappt!`
+                    `Treffer! Kugel ${guessed + 1} war es – aber das war nicht eindeutig bewiesen!`,
+                    `Es kamen noch ${candidates.length} Kugeln infrage (${state.weighings} Wiegungen). Für die volle Punktzahl brauchst du die sichere 3-gegen-3 Dreiteilung!`
                 );
-            } else if (state.weighings === 2) {
+            } else if (perfect) {
                 setResultBox(
                     "won",
                     "🏆",
-                    `Meisterhaft! Kugel ${guessed + 1} in nur 2 Wiegungen!`,
-                    `Das ist die kleinstmögliche Anzahl an Wiegungen, mit der man die schwere Kugel garantiert findet!`
+                    `Meisterhaft! Kugel ${guessed + 1} sicher mit Dreiteilung in 2 Wiegungen!`,
+                    `Genau diese Methode (3 vs. 3, dann 1 vs. 1) bringt in der Prüfung die Bestpunktzahl (2 Pkt.)!`
                 );
             } else {
                 setResultBox(
                     "won",
                     "🎉",
-                    `Richtig! Kugel ${guessed + 1} nach ${state.weighings} Wiegungen gefunden!`,
-                    `Gute Arbeit! Meinst du, du schaffst es in der nächsten Runde mit noch weniger Wiegungen?`
+                    `Richtig & bewiesen! Kugel ${guessed + 1} nach ${state.weighings} Wiegungen.`,
+                    `In der Übung kannst du testen, wie es mit nur 2 Wiegungen garantiert klappt.`
                 );
             }
         } else {
@@ -996,21 +1065,104 @@
         certificateModal.classList.add("hidden");
         startNewRound(true);
     });
-    themeBtn.addEventListener("click", () => {
-        applyTheme(state.theme === "dark" ? "light" : "dark");
-    });
+
+    function hasLockedLaufzettelCode() {
+        if (!window.MintLaufzettel) return false;
+        const st = window.MintLaufzettel.getState();
+        return Boolean(st.entries && st.entries[3] && st.entries[3].code);
+    }
+
+    function enterPracticeMode() {
+        if (state.isAnimating) return;
+        if (state.mode === "exam" && state.gameActive) {
+            showToast("Während der laufenden Prüfung kann nicht zurück in die Übung gewechselt werden!");
+            return;
+        }
+        state.mode = "practice";
+        startNewRound(false);
+    }
+
+    function enterExamMode(fromSaved = false) {
+        if (state.isAnimating) return;
+        const saved = loadExamData();
+        if (!fromSaved && !saved) {
+            const ok = window.confirm(
+                "Prüfungs-Modus starten?\n\nIm Prüfungs-Modus habt ihr genau 1 Versuch (kein Neustart). Seid ihr sicher, dass ihr die 2-Wiegungen-Methode beherrscht?"
+            );
+            if (!ok) return;
+        }
+
+        state.mode = "exam";
+        state.locations.fill("tray");
+        state.leftOrder = [];
+        state.rightOrder = [];
+        state.selectedTray.clear();
+        state.noteMode = false;
+
+        if (saved) {
+            state.heavyIndex = saved.heavyIndex;
+            state.weighings = saved.weighings || 0;
+            state.history = Array.isArray(saved.history) ? saved.history : [];
+            state.weighedBalls = new Set(saved.weighedBalls || []);
+            state.ruledOut = new Set(saved.ruledOut || []);
+            state.gameActive = saved.gameActive !== false;
+            state.pickedGuessIndex = saved.pickedGuessIndex ?? null;
+        } else {
+            state.heavyIndex = Math.floor(Math.random() * BALL_COUNT);
+            state.weighings = 0;
+            state.history = [];
+            state.weighedBalls = new Set();
+            state.ruledOut = new Set();
+            state.gameActive = true;
+            state.pickedGuessIndex = null;
+            saveExamData();
+        }
+
+        updateScaleIndicators("neutral");
+        animateScaleTo(0, 300);
+
+        if (!state.gameActive && hasLockedLaufzettelCode()) {
+            const code = window.MintLaufzettel.getState().entries[3].code;
+            setResultBox(
+                "neutral",
+                "🔒",
+                `Prüfung abgeschlossen! Code: ${code}`,
+                "Euer Ergebnis wurde im Laufzettel unten gespeichert. Zeigt den Code der Lehrkraft!"
+            );
+        } else {
+            setResultBox(
+                "neutral",
+                "🎯",
+                "Prüfungs-Modus (1 fester Versuch)",
+                "Wiegt geschickt und wählt danach sicher die schwere Kugel."
+            );
+        }
+        renderAll();
+    }
+
+    if (modePracticeBtn) {
+        modePracticeBtn.addEventListener("click", enterPracticeMode);
+    }
+    if (modeExamBtn) {
+        modeExamBtn.addEventListener("click", () => enterExamMode(false));
+    }
 
     // Start
-    try {
-        const savedTheme = localStorage.getItem("donnerkugeln-theme");
-        if (savedTheme === "light" || savedTheme === "dark") {
-            applyTheme(savedTheme);
-        } else {
-            applyTheme("dark");
-        }
-    } catch (_) {
-        applyTheme("dark");
-    }
+    document.documentElement.setAttribute("data-theme", "light");
     applyScaleAngle(0);
-    startNewRound(false);
+
+    if (loadExamData()) {
+        enterExamMode(true);
+    } else {
+        startNewRound(false);
+    }
+
+    if (window.MintLaufzettel) {
+        window.MintLaufzettel.enforceStepGuard(3, { homeHref: "../index.html" });
+        laufzettelCtrl = window.MintLaufzettel.mountStationBar({
+            stepNumber: 3,
+            mountInsideSelector: ".app-shell",
+            homeHref: "../index.html",
+        });
+    }
 })();

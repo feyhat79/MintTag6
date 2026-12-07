@@ -477,4 +477,7 @@
         applyTheme("dark");
     }
     renderAll();
+    if (window.MintLaufzettel) {
+        window.MintLaufzettel.enforceStepGuard(7, { homeHref: "../index.html" });
+    }
 })();

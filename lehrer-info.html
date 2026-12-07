@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lehrkraft-Info · Ablauf, Codes &amp; Punktevergabe – MINT-Tag</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .info-card {
+            background: var(--paper-card);
+            border: 2.2px solid var(--ink);
+            border-radius: 16px;
+            padding: 20px 22px;
+            box-shadow: 5px 6px 0 var(--ink);
+            margin-bottom: 20px;
+        }
+        .info-card h2 {
+            margin: 0 0 10px;
+            font-family: "MeineHandschrift", cursive, sans-serif;
+            font-weight: normal;
+            font-size: 2rem;
+            line-height: 1.08;
+        }
+        .info-card h3 {
+            margin: 16px 0 6px;
+            font-size: 1rem;
+        }
+        .info-card p, .info-card li {
+            font-size: 0.94rem;
+            color: var(--ink-soft);
+        }
+        .info-card strong {
+            color: var(--ink);
+        }
+        .info-table-wrap {
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            background: #ffffff;
+        }
+        .info-table th, .info-table td {
+            border: 1.5px solid rgba(34, 41, 56, 0.25);
+            padding: 9px 11px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .info-table th {
+            background: #ffefc7;
+            font-weight: 800;
+            color: var(--ink);
+        }
+        .highlight-box {
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 1.8px solid #d97706;
+            background: #fff3d6;
+            font-size: 0.92rem;
+            margin-top: 10px;
+        }
+        .top-nav-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .nav-pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 2px solid var(--ink);
+            background: #ffefc7;
+            color: var(--ink);
+            font-weight: 800;
+            font-size: 0.9rem;
+            text-decoration: none;
+            box-shadow: 3px 3px 0 var(--ink);
+        }
+        .nav-pill-btn.secondary {
+            background: #ffffff;
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            background: #f1ede0;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-weight: 700;
+            color: #9a3412;
+        }
+    </style>
+</head>
+<body>
+    <div class="notebook-margin" aria-hidden="true"></div>
+
+    <div class="page-wrap">
+        <div class="top-nav-row">
+            <a class="nav-pill-btn secondary" href="index.html">← Zurück zum Schüler-Portal</a>
+            <a class="nav-pill-btn" href="auswertung/index.html">🔒 Lehrer-Auswertung öffnen (PIN: 2026)</a>
+        </div>
+
+        <header class="hero">
+            <div class="hero-meta">
+                <span class="class-stamp">Lehrkraft-Leitfaden</span>
+                <span class="topic-note">MINT-Tag Informatik · Klasse 6</span>
+            </div>
+            <h1 class="hand-title">
+                <span class="title-highlight">Ablauf</span>, Codes &amp; Punktevergabe
+                <svg class="underline-stroke" viewBox="0 0 260 18" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M4 13 Q 68 4, 132 10 T 256 7" fill="none" stroke="#e29d2c" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+            </h1>
+            <p class="hero-intro">
+                Kurze Übersicht für die Begleitung der Gruppen am Pult und die Auswertung rund um die Leitfrage <strong>„Wie denken Computer?“</strong>.
+            </p>
+        </header>
+
+        <!-- 1. Ablauf -->
+        <section class="info-card">
+            <h2>1. Ablauf im Unterricht</h2>
+            <ol>
+                <li>
+                    <strong>Gruppen zuteilen (wichtig!):</strong> Weise jedem Team zu Beginn eine feste <strong>Gruppen-Nummer (1–15)</strong> zu (z. B. Tisch 1 = Gruppe 1). So gibt es keine doppelten Nummern. Die Schüler wählen ihre Nummer oben im Digitalen Laufzettel aus.
+                </li>
+                <li>
+                    <strong>5 Pflichtmodule in fester Reihenfolge (1 → 5):</strong><br>
+                    • <strong>Modul 1 – Kartensortierung (Analog):</strong> Echten Kartenstapel am Tisch sortieren, Durchläufe zählen und die Zahl auf dem iPad eingeben → <code>K1-XXXXX</code>.<br>
+                    • <strong>Modul 2 – Entschlüsseln (Analog + optional digitale Scheibe):</strong> Nachricht vom Arbeitsblatt knacken und die 4 Lösungswörter eingeben (oder <em>„Nicht geschafft“</em> wählen) → <code>A2-XXXXX</code>.<br>
+                    • <strong>Modul 3 – Die schwere Kugel (Digital):</strong> Zuerst im <em>Übungs-Modus</em> testen, danach in <em>Prüfung (1 Versuch)</em> wechseln und die schwere Kugel finden → <code>D3-XXXXX</code>.<br>
+                    • <strong>Modul 4 – Das vergiftete Fass (Digital):</strong> Zuerst an <em>Übung (4×2)</em> testen, danach in <em>Prüfung (8×3 · 1 Versuch)</em> wechseln, Trinkplan anlegen, <em>„4 Tage vorspulen“</em> und das Fass wählen → <code>F4-XXXXX</code>.<br>
+                    • <strong>Modul 5 – Haushaltsgeräte (Digital):</strong> Zuerst in der <em>Übung</em> (nutzt eine andere Verkabelung!) testen, danach in <em>Prüfung (Blind · 1 Versuch)</em> ohne Live-Licht Knöpfe einloggen → <code>G7-XXXXX</code>.
+                </li>
+                <li>
+                    <strong>Code abgeben &amp; weiter freischalten:</strong> Nach jedem Modul zeigen die Schüler ihren Code am Pult. Sobald du ihn eingetragen hast, klicken die Schüler auf dem iPad auf <em>„Code abgegeben → Weiter“</em> und schalten das nächste Modul selbst frei.
+                </li>
+                <li>
+                    <strong>Schritt 6 – MC-Test:</strong> Nach Modul 5 beantworten die Schüler 5 Multiple-Choice-Fragen zu den Informatik-Ideen und erhalten den <code>M11-XXXXX</code>-Code.
+                </li>
+                <li>
+                    <strong>Auswertung &amp; Abschluss:</strong> Nach deiner Auswertung/Siegerehrung schalten die Schüler Schritt 7 frei und dürfen die <strong>5 digitalen Zusatzmodule</strong> (<em>Beete bewässern, Farbiges Quartier, Computerviren, Zauberschule, Tannen-Sudoku</em>) frei ohne Wertung ausprobieren.
+                </li>
+            </ol>
+        </section>
+
+        <!-- 2. Codes & Auswertung -->
+        <section class="info-card">
+            <h2>2. So funktioniert die Lehrer-Auswertung</h2>
+            <p>
+                Öffne die <a href="auswertung/index.html"><strong>Lehrer-Auswertung</strong></a> (auch ganz unten auf der Startseite verlinkt). Die Lehrer-PIN lautet <code>2026</code>.
+            </p>
+            <ul>
+                <li><strong>Nur ein Eingabefeld nötig:</strong> Tippe den Code der Gruppe (z. B. <code>F4-ZKY4M</code>) ganz oben in das Feld <strong>„⚡ Code eintragen“</strong> ein und drücke <strong>Enter</strong>.</li>
+                <li><strong>Automatische Zuordnung:</strong> Die Gruppen-Nummer steckt direkt im Code. Die Auswertung erkennt automatisch <strong>Gruppe</strong>, <strong>Modul</strong> und <strong>Punkte</strong> und füllt das richtige Feld aus.</li>
+                <li><strong>Siegerehrung &amp; Export:</strong> Mit <strong>„🏆 Siegerehrung“</strong> zeigst du die Platzierungen am Beamer (ohne Lösungen zu verraten). Mit <strong>„📥 CSV“</strong> kannst du die Tabelle am Ende als Excel-Datei speichern.</li>
+            </ul>
+            <div class="highlight-box">
+                <strong>Sicherheit &amp; Abschreiben verhindern:</strong><br>
+                • <strong>Codes sind nicht übertragbar:</strong> Jeder Code gehört fest zu genau einer Gruppen-Nummer und ist gegen Verändern geschützt. Wenn eine Gruppe den Code einer anderen Gruppe abliest und vorzeigt, werden die Punkte trotzdem der ursprünglichen Gruppe gutgeschrieben.<br>
+                • <strong>Tische mit Abstand stellen:</strong> Da sich Gruppen bei den Aufgaben theoretisch die Lösungs-Idee zurufen könnten (z. B. die Anzahl der Durchläufe oder Knöpfe), sollten die Gruppentische mit etwas Abstand zueinander stehen.
+            </div>
+        </section>
+
+        <!-- 3. Punktevergabe -->
+        <section class="info-card">
+            <h2>3. Punktevergabe (Golf-Prinzip: niedrigste Punktzahl gewinnt!)</h2>
+            <p>
+                Alle 5 Pflichtmodule bringen mindestens <code>2–4</code> Punkte (Ideal) und höchstens <code>10</code> Punkte. Der MC-Test zieht am Schluss Punkte ab.
+                <strong>Bestmöglich: 7 Punkte</strong> (<code>17 − 10</code>) · <strong>Schlechtestmöglich: 50 Punkte</strong>.
+            </p>
+            <div class="info-table-wrap">
+                <table class="info-table">
+                    <thead>
+                        <tr>
+                            <th>Modul</th>
+                            <th>Ideal (wenigste Pkt.)</th>
+                            <th>Abweichungen / Teilpunkte</th>
+                            <th>Maximum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1. Kartensortierung</strong> (<code>K1</code>)<br><em>Lösung: 6 Durchläufe</em></td>
+                            <td><strong>4 Pkt.</strong> (6 Durchl.)</td>
+                            <td>+2 Pkt. pro Durchlauf Abweichung nach unten oder oben (5 oder 7 → 6 Pkt. · 4 oder 8 → 8 Pkt.)</td>
+                            <td><strong>10 Pkt.</strong><br>(≤ 3 oder ≥ 9)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. Entschlüsseln</strong> (<code>A2</code>)<br><em>Lösung: IM KRATER IST ES</em></td>
+                            <td><strong>4 Pkt.</strong> (0 Fehler)</td>
+                            <td>+1 Pkt. pro falschem oder fehlendem Buchstaben (1 Fehler → 5 Pkt. · 2 → 6 Pkt. …)</td>
+                            <td><strong>10 Pkt.</strong><br>(≥ 6 Fehler / „Nicht geschafft“)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. Die schwere Kugel</strong> (<code>D3</code>)<br><em>Dreiteilung: 3 vs. 3 → 1 vs. 1</em></td>
+                            <td><strong>2 Pkt.</strong> (2 Wiegungen + richtige Methode)</td>
+                            <td>Mathematisch eindeutig bewiesen mit 3+ Wiegungen: <strong>Anzahl Wiegungen</strong> (3 bis 9 Pkt.)</td>
+                            <td><strong>10 Pkt.</strong><br>(geraten / nicht eindeutig oder falsche Kugel)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. Das vergiftete Fass</strong> (<code>F4</code>)<br><em>8 eindeutige Spalten + Treffer</em></td>
+                            <td><strong>3 Pkt.</strong> (Plan eindeutig + richtiges Fass)</td>
+                            <td>• Richtiges Fass trotz doppelter Spalten im Plan: <strong>5, 7, 9 oder 10 Pkt.</strong> (je nach Anzahl der Fehler im Plan)<br>• Plan eindeutig, aber beim Ablesen falsches Fass gewählt: <strong>8 Pkt.</strong></td>
+                            <td><strong>10 Pkt.</strong><br>(Plan mehrdeutig + falsches Fass)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5. Haushaltsgeräte</strong> (<code>G7</code>)<br><em>Lösung: B, C, D, E</em></td>
+                            <td><strong>4 Pkt.</strong> (0 falsche Geräte)</td>
+                            <td>+2 Pkt. je falsch geschaltetem Gerät (1 falsch → 6 Pkt. · 2 falsch → 8 Pkt.)</td>
+                            <td><strong>10 Pkt.</strong><br>(3–5 falsche Geräte)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MC-Test</strong> (<code>M11</code>)<br><em>5 Informatik-Fragen</em></td>
+                            <td colspan="3">Jede richtige Antwort zieht <strong>−2 Punkte</strong> von der Gesamtpunktzahl ab (maximal <strong>−10 Punkte</strong> Abzug).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. Zurücksetzen & Notfall -->
+        <section class="info-card">
+            <h2>4. Zurücksetzen, Klassenwechsel &amp; Notfälle</h2>
+            <ul>
+                <li><strong>Lehrer-Auswertung für neue Klasse leeren:</strong> In der Auswertung bei Bedarf erst <strong>📥 CSV</strong> speichern, dann oben rechts auf <strong>🗑️ Reset</strong> klicken.</li>
+                <li><strong>Schüler-iPads für neue Klasse zurücksetzen (PIN <code>2026</code>):</strong> Ganz unten auf der Startseite auf <strong>„🔑 iPad für neue Klasse zurücksetzen“</strong> tippen und die PIN <code>2026</code> eingeben.</li>
+                <li><strong>Notfall-Freischaltung auf einem iPad:</strong> Im Kasten „Euer Digitaler Laufzettel“ auf <strong>„🔑 Lehrkraft-Optionen“</strong> tippen → PIN <code>2026</code> eingeben → <em>„Alle Module freischalten“</em> wählen.</li>
+            </ul>
+            <div class="highlight-box">
+                <strong>Hinweis für den Probedurchgang:</strong><br>
+                Aktuell ist im Laufzettel noch der Knopf <em>„🔄 Test-Reset (Von vorne)“</em> sichtbar, damit ihr alles frei ausprobieren könnt. Vor dem richtigen MINT-Tag wird dieser Knopf für die Schülerinnen und Schüler ausgeblendet.
+            </div>
+        </section>
+    </div>
+</body>
+</html>

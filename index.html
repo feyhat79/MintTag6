@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MINT-Tag · Klasse 6 – Stationen</title>
+    <title>MINT-Tag · Klasse 6 – Portal &amp; Digitaler Laufzettel</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,27 +13,110 @@
         <header class="hero">
             <div class="hero-meta">
                 <span class="class-stamp">Klasse 6</span>
-                <span class="topic-note">Informatik &amp; logisches Knobeln</span>
+                <span class="topic-note">Leitfrage: „Wie denken Computer?“</span>
+                <a href="lehrer-info.html" class="teacher-footer-link" style="margin-left:auto;opacity:1;background:#fffdf8;">📘 Anleitung &amp; Punkte (Lehrkräfte)</a>
             </div>
 
             <h1 class="hand-title">
-                <span class="title-highlight">MINT-Tag</span>: Die 10 Stationen
+                <span class="title-highlight">MINT-Tag</span>: Stationen-Portal
                 <svg class="underline-stroke" viewBox="0 0 260 18" preserveAspectRatio="none" aria-hidden="true">
                     <path d="M4 13 Q 68 4, 132 10 T 256 7" fill="none" stroke="#e29d2c" stroke-width="5" stroke-linecap="round"/>
                 </svg>
             </h1>
 
             <p class="hero-intro">
-                Wähle deine Station aus. In jedem Simulator kannst du ausprobieren, testen und Schritt für Schritt herausfinden, wie der Trick funktioniert.
+                Willkommen zum Informatik-MINT-Tag! Hier findet ihr eure Anleitung, euren <strong>digitalen Laufzettel</strong> und alle Module – immer Schritt für Schritt der Reihe nach.
             </p>
         </header>
 
-        <main class="stations-grid" aria-label="Alle 10 Stationen">
-            <!-- Station 1 -->
-            <a class="station-card card-cards" href="karten/index.html">
+        <!-- Anleitung zum Ablauf -->
+        <section class="guide-card" aria-label="Anleitung zum Ablauf">
+            <div class="guide-head">
+                <h2>So läuft euer MINT-Tag ab</h2>
+                <span class="golf-pill">⛳ Golf-Prinzip: Niedrigste Punktzahl gewinnt!</span>
+            </div>
+            <ol class="guide-steps">
+                <li class="guide-step">
+                    <strong>1. Pflichtmodule (1 → 5)</strong>
+                    Bearbeitet die 5 Pflichtmodule genau in dieser Reihenfolge. Fehler bringen Strafpunkte!
+                </li>
+                <li class="guide-step">
+                    <strong>2. Code der Lehrkraft zeigen</strong>
+                    Nach jedem Modul tragt ihr euer Ergebnis ein bzw. loggt es ein und erhaltet einen <strong>Einlogg-Code</strong>. Erst wenn die Lehrkraft ihn eingetragen hat, schaltet ihr selbst das nächste Modul frei!
+                </li>
+                <li class="guide-step">
+                    <strong>3. MC-Test (Punktabzug!)</strong>
+                    Nach Modul 5 wartet der MC-Test zu den Informatik-Ideen. Jede richtige Antwort zieht <strong>−2 Punkte</strong> ab!
+                </li>
+                <li class="guide-step">
+                    <strong>4. Auswertung &amp; Zusatz</strong>
+                    Zeigt den MC-Code der Lehrkraft. Nach der Auswertung schaltet ihr hier alle <strong>5 digitalen Zusatzmodule</strong> als Abschluss frei!
+                </li>
+            </ol>
+        </section>
+
+        <!-- Digitaler Laufzettel -->
+        <section class="laufzettel-card" aria-label="Digitaler Laufzettel">
+            <div class="lz-head">
+                <h2>📋 Euer Digitaler Laufzettel</h2>
+                <div class="lz-team-wrap">
+                    <label for="group-id-select" style="font-size:0.86rem;font-weight:800;">Gruppen-Nr.:</label>
+                    <select id="group-id-select" class="lz-team-input" aria-label="Gruppen-Nummer wählen">
+                        <option value="">Bitte wählen…</option>
+                        <option value="1">Gruppe 1</option>
+                        <option value="2">Gruppe 2</option>
+                        <option value="3">Gruppe 3</option>
+                        <option value="4">Gruppe 4</option>
+                        <option value="5">Gruppe 5</option>
+                        <option value="6">Gruppe 6</option>
+                        <option value="7">Gruppe 7</option>
+                        <option value="8">Gruppe 8</option>
+                        <option value="9">Gruppe 9</option>
+                        <option value="10">Gruppe 10</option>
+                        <option value="11">Gruppe 11</option>
+                        <option value="12">Gruppe 12</option>
+                        <option value="13">Gruppe 13</option>
+                        <option value="14">Gruppe 14</option>
+                        <option value="15">Gruppe 15</option>
+                    </select>
+                    <input type="text" id="team-name-input" class="lz-team-input" maxlength="40" placeholder="Namen (optional)">
+                    <span class="golf-pill" id="lz-progress-pill">Fortschritt: 0 / 6 erledigt</span>
+                </div>
+            </div>
+
+            <div id="lz-group-warning" class="lz-group-warning">
+                👆 <strong>Wählt zuerst oben die Gruppen-Nummer aus, die euch die Lehrkraft zugeteilt hat!</strong> Eure Einlogg-Codes werden dadurch automatisch für eure Gruppe erstellt.
+            </div>
+
+            <div class="lz-table" id="laufzettel-table">
+                <!-- Per portal.js gefüllt -->
+            </div>
+
+            <div class="lz-tools">
+                <span>Tipp: Eure Codes bleiben hier auf dem iPad gespeichert, bis ihr sie der Lehrkraft gezeigt habt.</span>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <div id="lz-teacher-panel" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <button type="button" class="lz-action-btn secondary" id="lz-unlock-all-btn">🔓 Alle Module freischalten</button>
+                        <button type="button" class="lz-action-btn secondary" id="lz-reset-all-btn">🗑️ Laufzettel zurücksetzen</button>
+                    </div>
+                    <button type="button" class="lz-action-btn" id="lz-quick-reset-btn">🔄 Test-Reset (Von vorne)</button>
+                    <button type="button" class="lz-teacher-btn" id="lz-teacher-btn">🔑 Lehrkraft-Optionen</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bereich 1: 5 Pflichtmodule -->
+        <div class="section-heading">
+            <h2>Teil 1: Die 5 Pflichtmodule (Feste Reihenfolge)</h2>
+            <span class="section-sub">Startet bei Modul 1 und arbeitet euch bis Modul 5 vor</span>
+        </div>
+
+        <main class="stations-grid" aria-label="Die 5 Pflichtmodule">
+            <!-- Modul 1 -->
+            <a class="station-card card-cards" href="karten/index.html" data-required-step="1" data-station-id="1">
                 <div class="card-top">
-                    <span class="station-tag">Station 1</span>
-                    <span class="scribble-note">erst üben, dann echt legen!</span>
+                    <span class="station-tag">Modul 1 · Analog</span>
+                    <span class="scribble-note">echte Karten legen &amp; zählen!</span>
                 </div>
 
                 <div class="card-body">
@@ -55,30 +138,29 @@
                     </div>
 
                     <div class="card-text">
-                        <h2 class="hand-card-title">Die magische Kartensortierung</h2>
+                        <h3 class="hand-card-title">Kartensortierung</h3>
                         <p class="card-desc">
-                            Sortiere gemischte Zahlenkarten mit der <strong>Pivot-Methode</strong> und übe das Verfahren an verschiedenen Stapeln.
+                            Sortiert den echten Kartenstapel am Tisch mit der <strong>Pivot-Methode</strong> und tragt hier eure Durchläufe für den Code ein.
                         </p>
                     </div>
                 </div>
 
                 <div class="card-footer">
-                    <span class="kind-pill">Übungs-Simulator</span>
+                    <span class="kind-pill">Analog am Tisch · K1-Code</span>
                     <span class="open-link">Öffnen →</span>
                 </div>
             </a>
 
-            <!-- Station 2 -->
-            <a class="station-card card-astro" href="astronom/index.html">
+            <!-- Modul 2 -->
+            <a class="station-card card-astro" href="astronom/index.html" data-required-step="2" data-station-id="2">
                 <div class="card-top">
-                    <span class="station-tag">Station 2</span>
+                    <span class="station-tag">Modul 2 · Analog</span>
                     <span class="scribble-note">Geheimcode knacken!</span>
                 </div>
 
                 <div class="card-body">
                     <div class="card-illus" aria-hidden="true">
                         <svg viewBox="0 0 110 88" width="110" height="88">
-                            <!-- 3x3 Gitter rechts -->
                             <g stroke="#222938" stroke-width="2" fill="none">
                                 <line x1="68" y1="16" x2="68" y2="72"/>
                                 <line x1="86" y1="16" x2="86" y2="72"/>
@@ -89,7 +171,6 @@
                             <text x="77" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#222938">B</text>
                             <text x="94" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#222938">C</text>
                             <text x="77" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#2b4c9b">E</text>
-                            <!-- Kästchen-Symbol links -->
                             <rect x="10" y="22" width="32" height="32" rx="6" fill="#dce8ff" stroke="#222938" stroke-width="2"/>
                             <path d="M18 30 V44 H32 V30" fill="none" stroke="#222938" stroke-width="2.8" stroke-linecap="square"/>
                             <circle cx="36" cy="37" r="2.6" fill="#222938"/>
@@ -98,41 +179,37 @@
                     </div>
 
                     <div class="card-text">
-                        <h2 class="hand-card-title">Die Notiz des Astronomen</h2>
+                        <h3 class="hand-card-title">Entschlüsseln</h3>
                         <p class="card-desc">
-                            Entschlüssle den geheimen Standort des Meteoriten mithilfe der <strong>3 Gitter</strong> – oder verschlüssle eigene Botschaften.
+                            Knackt die Notiz des Astronomen (analog oder optional mit der digitalen Caesarscheibe) und loggt eure Lösungswörter hier ein.
                         </p>
                     </div>
                 </div>
 
                 <div class="card-footer">
-                    <span class="kind-pill">Geheimschrift-Decoder</span>
+                    <span class="kind-pill">Analog + opt. Scheibe · A2-Code</span>
                     <span class="open-link">Öffnen →</span>
                 </div>
             </a>
 
-            <!-- Station 3 -->
-            <a class="station-card card-forge" href="donnerkugeln/index.html">
+            <!-- Modul 3 -->
+            <a class="station-card card-forge" href="donnerkugeln/index.html" data-required-step="3" data-station-id="3">
                 <div class="card-top">
-                    <span class="station-tag">Station 3</span>
+                    <span class="station-tag">Modul 3 · Digital</span>
                     <span class="scribble-note">so wenig wiegen wie möglich!</span>
                 </div>
 
                 <div class="card-body">
                     <div class="card-illus" aria-hidden="true">
                         <svg viewBox="0 0 110 88" width="110" height="88">
-                            <!-- Standfuß -->
                             <path d="M36 76 H74 L68 68 H42 Z" fill="#4b5563" stroke="#222938" stroke-width="2"/>
                             <line x1="55" y1="22" x2="55" y2="68" stroke="#222938" stroke-width="3.2" stroke-linecap="round"/>
-                            <!-- Balken leicht gekippt -->
                             <g transform="rotate(-7 55 24)">
                                 <line x1="18" y1="24" x2="92" y2="24" stroke="#222938" stroke-width="3.2" stroke-linecap="round"/>
-                                <!-- linke Schale -->
                                 <line x1="22" y1="24" x2="15" y2="48" stroke="#222938" stroke-width="1.5"/>
                                 <line x1="22" y1="24" x2="29" y2="48" stroke="#222938" stroke-width="1.5"/>
                                 <path d="M11 48 Q22 57 33 48 Z" fill="#d97706" stroke="#222938" stroke-width="1.8"/>
                                 <circle cx="22" cy="43" r="6.5" fill="#fbbf24" stroke="#222938" stroke-width="1.8"/>
-                                <!-- rechte Schale -->
                                 <line x1="88" y1="24" x2="81" y2="48" stroke="#222938" stroke-width="1.5"/>
                                 <line x1="88" y1="24" x2="95" y2="48" stroke="#222938" stroke-width="1.5"/>
                                 <path d="M77 48 Q88 57 99 48 Z" fill="#d97706" stroke="#222938" stroke-width="1.8"/>
@@ -143,36 +220,34 @@
                     </div>
 
                     <div class="card-text">
-                        <h2 class="hand-card-title">Die Prüfung der Donnerkugeln</h2>
+                        <h3 class="hand-card-title">Die schwere Kugel</h3>
                         <p class="card-desc">
-                            Eine der 9 Donnerkugeln ist schwerer. Finde sie auf der <strong>Balkenwaage</strong> mit möglichst wenigen Wiegungen!
+                            Eine der 9 Donnerkugeln ist schwerer. Finde sie auf der <strong>Balkenwaage</strong> mit minimalen Wiegungen und logge dein Ergebnis ein!
                         </p>
                     </div>
                 </div>
 
                 <div class="card-footer">
-                    <span class="kind-pill">Waagen-Simulator</span>
+                    <span class="kind-pill">Waagen-Simulator · D3-Code</span>
                     <span class="open-link">Öffnen →</span>
                 </div>
             </a>
 
-            <!-- Station 4 -->
-            <a class="station-card card-barrel" href="faesser/index.html">
+            <!-- Modul 4 -->
+            <a class="station-card card-barrel" href="faesser/index.html" data-required-step="4" data-station-id="4">
                 <div class="card-top">
-                    <span class="station-tag">Station 4</span>
+                    <span class="station-tag">Modul 4 · Digital</span>
                     <span class="scribble-note">welcher Diener probiert was?</span>
                 </div>
 
                 <div class="card-body">
                     <div class="card-illus" aria-hidden="true">
                         <svg viewBox="0 0 110 88" width="110" height="88">
-                            <!-- Weinfass -->
                             <path d="M24 16 H56 C63 32 63 56 56 72 H24 C17 56 17 32 24 16 Z" fill="#9a5c2e" stroke="#222938" stroke-width="2.2"/>
                             <line x1="20.5" y1="28" x2="59.5" y2="28" stroke="#e29d2c" stroke-width="3"/>
                             <line x1="20.5" y1="60" x2="59.5" y2="60" stroke="#e29d2c" stroke-width="3"/>
                             <circle cx="40" cy="44" r="9.5" fill="#fffdf8" stroke="#222938" stroke-width="1.8"/>
                             <text x="40" y="49" text-anchor="middle" font-size="13" font-weight="900" fill="#222938">8</text>
-                            <!-- Becher -->
                             <path d="M72 34 H94 L90 50 C88 55 78 55 76 50 Z" fill="#c84b31" stroke="#222938" stroke-width="2"/>
                             <line x1="83" y1="53" x2="83" y2="68" stroke="#222938" stroke-width="2.4"/>
                             <line x1="74" y1="68" x2="92" y2="68" stroke="#222938" stroke-width="2.4" stroke-linecap="round"/>
@@ -180,30 +255,120 @@
                     </div>
 
                     <div class="card-text">
-                        <h2 class="hand-card-title">Das vergiftete Fass</h2>
+                        <h3 class="hand-card-title">Das vergiftete Fass</h3>
                         <p class="card-desc">
-                            Plane für 8 Fässer und 3 Vorkoster einen <strong>Trinkplan</strong>, der nach 4 Tagen das vergiftete Fass verrät.
+                            Übe bei 4×2 und erstelle dann deinen <strong>8×3-Trinkplan</strong>, bevor du ihn für den Code einloggst.
                         </p>
                     </div>
                 </div>
 
                 <div class="card-footer">
-                    <span class="kind-pill">Trinkplan-Simulator</span>
+                    <span class="kind-pill">Trinkplan-Simulator · F4-Code</span>
                     <span class="open-link">Öffnen →</span>
                 </div>
             </a>
 
-            <!-- Station 5 -->
-            <a class="station-card card-garden" href="beete/index.html">
+            <!-- Modul 5 -->
+            <a class="station-card card-circuit" href="geraete/index.html" data-required-step="5" data-station-id="7">
                 <div class="card-top">
-                    <span class="station-tag">Station 5</span>
+                    <span class="station-tag">Modul 5 · Digital</span>
+                    <span class="scribble-note">welche Knöpfe drücken?</span>
+                </div>
+
+                <div class="card-body">
+                    <div class="card-illus" aria-hidden="true">
+                        <svg viewBox="0 0 110 88" width="110" height="88">
+                            <line x1="28" y1="26" x2="26" y2="54" stroke="#3b82f6" stroke-width="2.6"/>
+                            <line x1="28" y1="26" x2="55" y2="54" stroke="#3b82f6" stroke-width="2.6"/>
+                            <line x1="82" y1="26" x2="55" y2="54" stroke="#f97316" stroke-width="2.6"/>
+                            <line x1="82" y1="26" x2="84" y2="54" stroke="#f97316" stroke-width="2.6"/>
+                            <rect x="17" y="10" width="22" height="18" rx="4" fill="#3b82f6" stroke="#222938" stroke-width="1.8"/>
+                            <text x="28" y="23" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">B</text>
+                            <rect x="71" y="10" width="22" height="18" rx="4" fill="#f97316" stroke="#222938" stroke-width="1.8"/>
+                            <text x="82" y="23" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">A</text>
+                            <rect x="14" y="54" width="24" height="18" rx="3" fill="#22d3ee" stroke="#222938" stroke-width="1.8"/>
+                            <rect x="43" y="54" width="24" height="18" rx="3" fill="#22d3ee" stroke="#222938" stroke-width="1.8"/>
+                            <rect x="72" y="54" width="24" height="18" rx="3" fill="#475569" stroke="#222938" stroke-width="1.8"/>
+                        </svg>
+                    </div>
+
+                    <div class="card-text">
+                        <h3 class="hand-card-title">Haushaltsgeräte</h3>
+                        <p class="card-desc">
+                            Übe das Umschalten und logge im Prüfungs-Modus blind die Knöpfe <strong>A–E</strong> für Fernseher &amp; Kaffeemaschine ein!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <span class="kind-pill">Schaltplan-Simulator · G7-Code</span>
+                    <span class="open-link">Öffnen →</span>
+                </div>
+            </a>
+        </main>
+
+        <!-- Bereich 2: MC-Test -->
+        <div class="section-heading">
+            <h2>Teil 2: MC-Test – Wie denken Computer?</h2>
+            <span class="section-sub">Nach Modul 5 · Jede richtige Antwort zieht −2 Punkte ab!</span>
+        </div>
+
+        <section class="single-grid" aria-label="MC-Test">
+            <a class="station-card card-mc" href="mctest/index.html" data-required-step="6" data-station-id="11">
+                <div class="card-top">
+                    <span class="station-tag">Schritt 6 · Informatik-Check</span>
+                    <span class="scribble-note">bis zu −10 Bonuspunkte!</span>
+                </div>
+
+                <div class="card-body">
+                    <div class="card-illus" aria-hidden="true">
+                        <svg viewBox="0 0 110 88" width="110" height="88">
+                            <rect x="18" y="14" width="74" height="60" rx="8" fill="#fffdf8" stroke="#222938" stroke-width="2.2"/>
+                            <rect x="28" y="25" width="12" height="12" rx="3" fill="#7c3aed" stroke="#222938" stroke-width="1.6"/>
+                            <path d="M31 31 L33.5 33.5 L38 28" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="48" y1="31" x2="80" y2="31" stroke="#222938" stroke-width="2.5" stroke-linecap="round"/>
+                            <rect x="28" y="44" width="12" height="12" rx="3" fill="#e2e8f0" stroke="#222938" stroke-width="1.6"/>
+                            <line x1="48" y1="50" x2="76" y2="50" stroke="#222938" stroke-width="2.5" stroke-linecap="round"/>
+                            <text x="72" y="69" font-size="12" font-weight="900" fill="#7c3aed">−2 Pkt</text>
+                        </svg>
+                    </div>
+
+                    <div class="card-text">
+                        <h3 class="hand-card-title">MC-Test: Kernthemen der Informatik</h3>
+                        <p class="card-desc">
+                            5 spannende Fragen zu deinen 5 Pflichtmodulen: Wie arbeiten Sortieralgorithmen, Verschlüsselung, Entscheidungsbäume, Binärcodes und Logikschaltungen?
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <span class="kind-pill">Multiple-Choice · M11-Code für die Auswertung</span>
+                    <span class="open-link">Öffnen →</span>
+                </div>
+            </a>
+        </section>
+
+        <!-- Bereich 3: Digitale Zusatzmodule -->
+        <div class="section-heading" id="zusatzmodule">
+            <h2>Teil 3: Digitale Zusatzmodule (Abschluss)</h2>
+            <span class="section-sub">Werden nach dem MC-Test und der Auswertung freigegeben</span>
+        </div>
+
+        <div id="zusatz-lock-banner" class="guide-card" style="background:#fff3d6;margin-bottom:16px;">
+            <strong>🔒 Noch nicht freigeschaltet:</strong> Bearbeitet zuerst die 5 Pflichtmodule und den MC-Test und zeigt euren Code der Lehrkraft. Nach der Auswertung schaltet ihr hier alle Zusatzmodule frei!
+        </div>
+
+        <section class="stations-grid" aria-label="Digitale Zusatzmodule">
+            <!-- Zusatz 1: Beete -->
+            <a class="station-card card-garden" href="beete/index.html" data-required-step="7">
+                <div class="card-top">
+                    <span class="station-tag">Zusatz 1 · Digital</span>
                     <span class="scribble-note">so wenig Sprenger wie nötig!</span>
                 </div>
 
                 <div class="card-body">
                     <div class="card-illus" aria-hidden="true">
                         <svg viewBox="0 0 110 88" width="110" height="88">
-                            <!-- Garten-Gitter 3x3 -->
                             <rect x="20" y="10" width="70" height="68" rx="6" fill="#fcf2cb" stroke="#222938" stroke-width="2.2"/>
                             <g stroke="#8f6338" stroke-width="1.4">
                                 <line x1="43" y1="10" x2="43" y2="78"/>
@@ -211,14 +376,11 @@
                                 <line x1="20" y1="33" x2="90" y2="33"/>
                                 <line x1="20" y1="55" x2="90" y2="55"/>
                             </g>
-                            <!-- Blumenbeet oben mitte -->
                             <ellipse cx="55" cy="21" rx="8" ry="6" fill="#3f9142" stroke="#222938" stroke-width="1.3"/>
                             <circle cx="52" cy="20" r="2.2" fill="#ef4444"/>
                             <circle cx="58" cy="22" r="2.2" fill="#a855f7"/>
-                            <!-- Sprenger in der Mitte -->
                             <path d="M55 44 Q38 22 30 34 M55 44 Q55 18 55 28 M55 44 Q72 22 80 34" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>
                             <rect x="49" y="45" width="12" height="5" rx="2" fill="#222938"/>
-                            <!-- Blumenbeet unten links -->
                             <ellipse cx="32" cy="66" rx="8" ry="6" fill="#3f9142" stroke="#222938" stroke-width="1.3"/>
                             <circle cx="30" cy="65" r="2.2" fill="#f97316"/>
                             <circle cx="35" cy="67" r="2.2" fill="#3b82f6"/>
@@ -226,7 +388,7 @@
                     </div>
 
                     <div class="card-text">
-                        <h2 class="hand-card-title">Beete bewässern</h2>
+                        <h3 class="hand-card-title">Beete bewässern</h3>
                         <p class="card-desc">
                             Platziere <strong>Rasensprenger</strong> im Garten so geschickt, dass alle Blumenbeete mit minimal vielen Sprengern gegossen werden.
                         </p>
@@ -239,35 +401,30 @@
                 </div>
             </a>
 
-            <!-- Station 6 -->
-            <a class="station-card card-street" href="quartier/index.html">
+            <!-- Zusatz 2: Quartier -->
+            <a class="station-card card-street" href="quartier/index.html" data-required-step="7">
                 <div class="card-top">
-                    <span class="station-tag">Station 6</span>
+                    <span class="station-tag">Zusatz 2 · Digital</span>
                     <span class="scribble-note">Nachbarn ≠ gleiche Farbe!</span>
                 </div>
 
                 <div class="card-body">
                     <div class="card-illus" aria-hidden="true">
                         <svg viewBox="0 0 110 88" width="110" height="88">
-                            <!-- Straße -->
                             <rect x="8" y="42" width="94" height="12" rx="4" fill="#c2b294" stroke="#222938" stroke-width="1.4"/>
-                            <!-- Haus links (Rot) -->
                             <polygon points="14,28 28,12 42,28" fill="#ef4444" stroke="#222938" stroke-width="1.8"/>
                             <rect x="17" y="28" width="22" height="15" fill="#ef4444" stroke="#222938" stroke-width="1.8"/>
-                            <!-- Haus mitte (Weiß mit Leiter) -->
                             <polygon points="43,30 55,17 67,30" fill="#ffffff" stroke="#222938" stroke-width="1.8"/>
                             <rect x="45" y="30" width="20" height="13" fill="#ffffff" stroke="#222938" stroke-width="1.8"/>
-                            <!-- Haus rechts (Hellgrün) -->
                             <rect x="71" y="22" width="26" height="6" fill="#6df26b" stroke="#222938" stroke-width="1.8"/>
                             <rect x="74" y="28" width="20" height="15" fill="#6df26b" stroke="#222938" stroke-width="1.8"/>
-                            <!-- Haus unten (Dunkelblau) -->
                             <polygon points="39,65 44,54 66,54 71,65" fill="#0e198f" stroke="#222938" stroke-width="1.8"/>
                             <rect x="42" y="65" width="26" height="15" fill="#0e198f" stroke="#222938" stroke-width="1.8"/>
                         </svg>
                     </div>
 
                     <div class="card-text">
-                        <h2 class="hand-card-title">Farbiges Quartier</h2>
+                        <h3 class="hand-card-title">Farbiges Quartier</h3>
                         <p class="card-desc">
                             Male die weißen Häuser in <strong>Hellgrün, Rot oder Dunkelblau</strong> so an, dass keine Nachbarn und keine Gegenüber gleich sind.
                         </p>
@@ -280,51 +437,10 @@
                 </div>
             </a>
 
-            <!-- Station 7 -->
-            <a class="station-card card-circuit" href="geraete/index.html">
+            <!-- Zusatz 3: Computerviren -->
+            <a class="station-card card-virus" href="viren/index.html" data-required-step="7">
                 <div class="card-top">
-                    <span class="station-tag">Station 7</span>
-                    <span class="scribble-note">welche Knöpfe drücken?</span>
-                </div>
-
-                <div class="card-body">
-                    <div class="card-illus" aria-hidden="true">
-                        <svg viewBox="0 0 110 88" width="110" height="88">
-                            <!-- Leitungen -->
-                            <line x1="28" y1="26" x2="26" y2="54" stroke="#3b82f6" stroke-width="2.6"/>
-                            <line x1="28" y1="26" x2="55" y2="54" stroke="#3b82f6" stroke-width="2.6"/>
-                            <line x1="82" y1="26" x2="55" y2="54" stroke="#f97316" stroke-width="2.6"/>
-                            <line x1="82" y1="26" x2="84" y2="54" stroke="#f97316" stroke-width="2.6"/>
-                            <!-- Knöpfe -->
-                            <rect x="17" y="10" width="22" height="18" rx="4" fill="#3b82f6" stroke="#222938" stroke-width="1.8"/>
-                            <text x="28" y="23" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">B</text>
-                            <rect x="71" y="10" width="22" height="18" rx="4" fill="#f97316" stroke="#222938" stroke-width="1.8"/>
-                            <text x="82" y="23" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">A</text>
-                            <!-- Geräte -->
-                            <rect x="14" y="54" width="24" height="18" rx="3" fill="#22d3ee" stroke="#222938" stroke-width="1.8"/>
-                            <rect x="43" y="54" width="24" height="18" rx="3" fill="#22d3ee" stroke="#222938" stroke-width="1.8"/>
-                            <rect x="72" y="54" width="24" height="18" rx="3" fill="#475569" stroke="#222938" stroke-width="1.8"/>
-                        </svg>
-                    </div>
-
-                    <div class="card-text">
-                        <h2 class="hand-card-title">Haushaltsgeräte</h2>
-                        <p class="card-desc">
-                            Finde die richtige Kombination der Knöpfe <strong>A–E</strong>, damit genau die gewünschten Geräte eingeschaltet sind!
-                        </p>
-                    </div>
-                </div>
-
-                <div class="card-footer">
-                    <span class="kind-pill">Schaltplan-Simulator</span>
-                    <span class="open-link">Öffnen →</span>
-                </div>
-            </a>
-
-            <!-- Station 8 -->
-            <a class="station-card card-virus" href="viren/index.html">
-                <div class="card-top">
-                    <span class="station-tag">Station 8</span>
+                    <span class="station-tag">Zusatz 3 · Digital</span>
                     <span class="scribble-note">blau + rot = überlastet!</span>
                 </div>
 
@@ -347,7 +463,7 @@
                     </div>
 
                     <div class="card-text">
-                        <h2 class="hand-card-title">Computerviren</h2>
+                        <h3 class="hand-card-title">Computerviren</h3>
                         <p class="card-desc">
                             Verfolge im Netz, wie sich <strong>BlueBug</strong> und <strong>RedRaptor</strong> täglich ausbreiten und überlastete Knoten abschalten.
                         </p>
@@ -360,10 +476,10 @@
                 </div>
             </a>
 
-            <!-- Station 9 -->
-            <a class="station-card card-magic" href="zauberschule/index.html">
+            <!-- Zusatz 4: Zauberschule -->
+            <a class="station-card card-magic" href="zauberschule/index.html" data-required-step="7">
                 <div class="card-top">
-                    <span class="station-tag">Station 9</span>
+                    <span class="station-tag">Zusatz 4 · Digital</span>
                     <span class="scribble-note">1 s laufen · 5 s beamen!</span>
                 </div>
 
@@ -382,7 +498,7 @@
                     </div>
 
                     <div class="card-text">
-                        <h2 class="hand-card-title">Zauberschule</h2>
+                        <h3 class="hand-card-title">Zauberschule</h3>
                         <p class="card-desc">
                             Führe Zauberschüler Ron durch <strong>zwei Stockwerke</strong> voller Mauern – so schnell wie möglich von A nach B!
                         </p>
@@ -395,10 +511,10 @@
                 </div>
             </a>
 
-            <!-- Station 10 -->
-            <a class="station-card card-sudoku" href="sudoku/index.html">
+            <!-- Zusatz 5: Tannen-Sudoku -->
+            <a class="station-card card-sudoku" href="sudoku/index.html" data-required-step="7">
                 <div class="card-top">
-                    <span class="station-tag">Station 10</span>
+                    <span class="station-tag">Zusatz 5 · Digital</span>
                     <span class="scribble-note">welche Tannen sieht der Biber?</span>
                 </div>
 
@@ -407,18 +523,16 @@
                         <svg viewBox="0 0 110 88" width="110" height="88">
                             <rect x="18" y="14" width="74" height="60" rx="8" fill="#b9a45c" stroke="#222938" stroke-width="2"/>
                             <rect x="30" y="24" width="50" height="44" rx="4" fill="#7d4e2d" stroke="#3d210b" stroke-width="1.6"/>
-                            <!-- Tannen klein, mittel, groß -->
                             <polygon points="39,58 43,45 47,58" fill="#84cc16" stroke="#14532d" stroke-width="1.1"/>
                             <polygon points="51,58 56,37 61,58" fill="#4ade80" stroke="#14532d" stroke-width="1.1"/>
                             <polygon points="64,58 70,29 76,58" fill="#16a34a" stroke="#14532d" stroke-width="1.1"/>
-                            <!-- Schild links -->
                             <rect x="6" y="34" width="16" height="16" rx="4" fill="#6b3e1b" stroke="#222938" stroke-width="1.6"/>
                             <text x="14" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#fef3c7">3</text>
                         </svg>
                     </div>
 
                     <div class="card-text">
-                        <h2 class="hand-card-title">Tannen-Sudoku</h2>
+                        <h3 class="hand-card-title">Tannen-Sudoku</h3>
                         <p class="card-desc">
                             Pflanze Tannen in drei Höhen ins Beet und teste im <strong>Biber-Sichtcheck</strong>, welche Bäume verdeckt sind.
                         </p>
@@ -430,11 +544,17 @@
                     <span class="open-link">Öffnen →</span>
                 </div>
             </a>
-        </main>
+        </section>
 
         <footer class="page-footer">
-            <span>Tipp: In jeder Station findest du oben rechts den Knopf <strong>📖 Auftrag</strong> mit der kompletten Geschichte.</span>
+            <span>Tipp: In jedem Modul findest du oben rechts den Knopf <strong>📖 Auftrag</strong> mit der kompletten Geschichte.</span>
+            <a class="teacher-footer-link" href="lehrer-info.html">📘 Lehrkraft-Anleitung</a>
+            <a class="teacher-footer-link" href="auswertung/index.html">🔒 Lehrer-Auswertung</a>
+            <button type="button" class="teacher-footer-link" id="footer-teacher-reset-btn" style="background:none;cursor:pointer;font-family:inherit;">🔑 iPad für neue Klasse zurücksetzen</button>
         </footer>
     </div>
+
+    <script defer src="shared/laufzettel.js"></script>
+    <script defer src="portal.js"></script>
 </body>
 </html>

@@ -590,4 +590,7 @@
 
     loadTheme();
     initMode("main");
+    if (window.MintLaufzettel) {
+        window.MintLaufzettel.enforceStepGuard(7, { homeHref: "../index.html" });
+    }
 })();

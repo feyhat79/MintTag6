@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lehrer-Auswertung · MINT-Tag Klasse 6</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="notebook-margin" aria-hidden="true"></div>
+
+    <!-- PIN-Sperrbildschirm -->
+    <div class="pin-overlay" id="pin-overlay" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+        <div class="pin-card">
+            <span class="pin-badge">Lehrkraft-Bereich</span>
+            <h1 id="pin-title">Lehrer-Auswertung</h1>
+            <p class="pin-desc">Bitte Lehrer-PIN eingeben, um die Auswertung zu öffnen.</p>
+
+            <form id="pin-form" class="pin-form" autocomplete="off">
+                <input
+                    type="password"
+                    inputmode="numeric"
+                    id="pin-input"
+                    class="pin-input"
+                    placeholder="PIN"
+                    maxlength="12"
+                    aria-label="Lehrer-PIN"
+                    autofocus
+                >
+                <button type="submit" class="btn btn-primary">Entsperren</button>
+            </form>
+
+            <div class="pin-pad" id="pin-pad" aria-label="Ziffernblock">
+                <button type="button" data-digit="1">1</button>
+                <button type="button" data-digit="2">2</button>
+                <button type="button" data-digit="3">3</button>
+                <button type="button" data-digit="4">4</button>
+                <button type="button" data-digit="5">5</button>
+                <button type="button" data-digit="6">6</button>
+                <button type="button" data-digit="7">7</button>
+                <button type="button" data-digit="8">8</button>
+                <button type="button" data-digit="9">9</button>
+                <button type="button" data-action="clear" class="pad-fn">Löschen</button>
+                <button type="button" data-digit="0">0</button>
+                <button type="button" data-action="back" class="pad-fn">⌫</button>
+            </div>
+
+            <p class="pin-error hidden" id="pin-error" role="alert">PIN stimmt nicht. Bitte erneut versuchen.</p>
+
+            <a href="../index.html" class="back-link-subtle">← Zurück zum Laufzettel</a>
+        </div>
+    </div>
+
+    <!-- Hauptbereich -->
+    <div class="app-wrap hidden" id="app-wrap">
+        <header class="topbar">
+            <div class="topbar-left">
+                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Laufzettel</a>
+                <div>
+                    <h1>Lehrer-Auswertung</h1>
+                    <div class="round-meta">
+                        <label for="round-title-input" class="sr-only">Klasse / Durchgang</label>
+                        <input type="text" id="round-title-input" class="round-input" value="Klasse 6 · Durchgang 1" aria-label="Klasse oder Durchgang">
+                    </div>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <button type="button" class="btn btn-primary btn-compact" id="podium-btn">🏆 Siegerehrung</button>
+                <button type="button" class="btn btn-secondary btn-compact" id="csv-btn">📥 CSV</button>
+                <button type="button" class="btn btn-danger-ghost btn-compact" id="reset-btn">🗑️ Reset</button>
+                <button type="button" class="btn btn-secondary btn-compact" id="lock-btn">🔒 Sperren</button>
+            </div>
+        </header>
+
+        <main class="main-stack">
+            <!-- Zentrale Einlogg-Code-Schnelleingabe -->
+            <section class="panel smart-code-panel" aria-label="Code direkt eintragen">
+                <form id="smart-code-form" class="smart-code-form" autocomplete="off">
+                    <label for="smart-code-input" class="smart-code-label">
+                        ⚡ Code eintragen <span>(ordnet Gruppe &amp; Modul automatisch zu)</span>
+                    </label>
+                    <div class="smart-code-row">
+                        <input
+                            type="text"
+                            id="smart-code-input"
+                            class="smart-code-input"
+                            placeholder="z. B. K1-PLUQ5, F4-ZKY4M, M11-3M8CP"
+                            aria-label="Einlogg-Code einer Gruppe eingeben"
+                        >
+                        <button type="submit" class="btn btn-primary">Eintragen</button>
+                    </div>
+                </form>
+                <div class="smart-code-feedback" id="smart-code-feedback" aria-live="polite">
+                    Golf-Prinzip: Niedrigste Gesamtpunktzahl gewinnt! Code eintippen und Enter drücken.
+                </div>
+            </section>
+
+            <!-- Erfassungstabelle -->
+            <section class="panel table-panel" aria-label="Punkteerfassung">
+                <div class="table-scroll">
+                    <table class="eval-table" id="eval-table">
+                        <!-- Per JS gefüllt -->
+                    </table>
+                </div>
+            </section>
+
+            <!-- Live-Rangliste (volle Breite) -->
+            <section class="panel ranking-panel">
+                <div class="panel-head">
+                    <h2>🏅 Live-Rangliste (niedrigste Punkte vorne)</h2>
+                    <span class="panel-sub">Abgeschlossene Gruppen (5 Module + MC) zuerst</span>
+                </div>
+                <div class="ranking-list" id="ranking-list">
+                    <!-- Per JS gefüllt -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Siegerehrung (Beamer-sicher, ohne Lösungen!) -->
+    <div class="modal-backdrop hidden" id="podium-modal" role="dialog" aria-modal="true" aria-labelledby="podium-title">
+        <div class="modal-card modal-wide">
+            <div class="modal-header">
+                <h2 id="podium-title">🏆 Siegerehrung – <span id="podium-round-label"></span></h2>
+                <button type="button" class="icon-close" data-close-modal="podium-modal" aria-label="Schließen">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-lead">Beamer-Ansicht ohne Lösungsdetails · Niedrigste Gesamtpunktzahl gewinnt!</p>
+                <div class="podium-cards" id="podium-cards"></div>
+                <div class="podium-rest" id="podium-rest"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close-modal="podium-modal">Schließen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popover für Schnellauswahl -->
+    <div class="quick-popover hidden" id="quick-popover" role="dialog" aria-label="Schnelleingabe"></div>
+
+    <script defer src="../shared/einlogg-code.js"></script>
+    <script defer src="app.js"></script>
+</body>
+</html>

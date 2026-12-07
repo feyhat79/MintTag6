@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Die magische Kartensortierung – Pivot-Simulator</title>
+    <title>1. Kartensortierung – Ergebnis einloggen</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,13 +20,13 @@
                     </svg>
                 </div>
                 <div class="brand-text">
-                    <h1>Die magische Kartensortierung</h1>
-                    <p class="subtitle">Übe und verstehe die Pivot-Methode – die Prüfung legst du danach mit echten Karten!</p>
+                    <h1>1. Die magische Kartensortierung</h1>
+                    <p class="subtitle">Analoge Station am Tisch – tragt am Ende eure gezählten Durchläufe hier ein!</p>
                 </div>
             </div>
 
             <div class="topbar-actions">
-                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Stationen</a>
+                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Laufzettel</a>
                 <button type="button" class="btn btn-secondary btn-compact" id="theme-btn" aria-label="Farbschema wechseln">
                     <span aria-hidden="true">☀️</span> Hell
                 </button>
@@ -36,116 +36,28 @@
             </div>
         </header>
 
-        <main class="workspace">
-            <!-- Linke Hauptfläche: Ein einziger Zaubertisch -->
-            <section class="workbench-panel" aria-label="Zaubertisch">
-                <div class="panel-header">
-                    <div>
-                        <h2 id="board-title">Einstieg: Übungs-Stapel (5 Karten)</h2>
-                        <p class="board-hint" id="board-hint">
-                            Startreihenfolge: <strong>3 – 1 – 5 – 2 – 4</strong>
-                        </p>
-                    </div>
-                    <div class="header-tools">
-                        <div class="mode-switch" role="group" aria-label="Übungs-Stapel wählen">
-                            <button type="button" class="mode-pill active" data-mode="simple5">Einstieg (5)</button>
-                            <button type="button" class="mode-pill" data-mode="medium7">Übung (7)</button>
-                            <button type="button" class="mode-pill" data-mode="random10">Zufall (10)</button>
-                        </div>
-                        <button type="button" class="btn btn-ghost btn-compact" id="reset-btn">
-                            <span aria-hidden="true">🔄</span> Neu mischen / Start
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Aktueller Schritt-Hinweis direkt über dem Tisch -->
-                <div class="step-banner" id="step-banner">
-                    <span class="step-badge" id="step-badge">Durchlauf 1 · Schritt 1</span>
-                    <span class="step-instruction" id="step-instruction">
-                        Tippe auf die oberste Karte des markierten Stapels auf dem Tisch, um sie als Pivot zu legen.
-                    </span>
-                </div>
-
-                <!-- Der eine Zaubertisch: hier liegen die Stapel & werden direkt an Ort und Stelle bearbeitet -->
-                <div class="table-surface" id="table-surface">
-                    <div class="table-header-row">
-                        <span class="table-label">Zaubertisch (von links nach rechts)</span>
-                        <span class="table-legend">
-                            <span><span class="legend-dot done"></span> fertig sortiert</span>
-                            <span><span class="legend-dot active"></span> aktiver Stapel</span>
-                        </span>
-                    </div>
-
-                    <div class="magic-table" id="magic-table" aria-label="Kartenstapel auf dem Tisch"></div>
-
-                    <!-- Abschluss-Bereich nach erfolgreichem Durchspielen -->
-                    <div class="complete-stage hidden" id="complete-stage">
-                        <div class="complete-icon" aria-hidden="true">🪄</div>
-                        <h3>Übungs-Stapel sortiert – Verfahren gemeistert!</h3>
-                        <p id="complete-summary">
-                            Jeder Stapel besteht nur noch aus einer einzelnen Karte.
-                        </p>
-                        <div class="quiz-box" id="quiz-box">
-                            <p class="quiz-question">
-                                <strong>Kurzer Check:</strong> Wie viele Durchläufe hat dieser Übungs-Stapel gebraucht?
-                            </p>
-                            <div class="quiz-input-row">
-                                <input type="number" id="quiz-answer-input" min="1" max="30" inputmode="numeric" placeholder="Anzahl">
-                                <button type="button" class="btn btn-primary" id="quiz-check-btn">Prüfen</button>
-                            </div>
-                            <p class="quiz-feedback" id="quiz-feedback" aria-live="polite"></p>
-                            <p class="exam-ready-hint">
-                                Alles klar verstanden? Dann leg die eigentliche Prüfung jetzt mit den <strong>echten Karten</strong> auf deinem Tisch!
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="feedback-bar neutral" id="feedback-bar" aria-live="polite">
-                    <span class="fb-icon" id="fb-icon">✨</span>
-                    <span class="fb-text" id="fb-text">Bereit! Nimm die oberste Karte vom Stapel als ersten Pivot.</span>
+        <main class="analog-main">
+            <section class="panel analog-info-panel" aria-label="Aufgaben-Übersicht">
+                <h2>🃏 So geht die analoge Aufgabe am Tisch</h2>
+                <p>
+                    Sortiert die vorgegebenen <strong>10 Zahlenkarten</strong> auf eurem Tisch streng nach der <strong>Pivot-Methode</strong> (kleinere Karten nach links, größere nach rechts) und zählt genau mit, wie viele <strong>Durchläufe</strong> ihr braucht, bis jede Karte einzeln liegt.
+                </p>
+                <div class="analog-rule-box">
+                    <strong>Merksatz:</strong> Ein Durchlauf besteht aus <em>1. oberste Karte als Pivot legen</em> + <em>2. restliche Karten des Stapels in links (&lt; Pivot) und rechts (&gt; Pivot) aufteilen</em>. Immer zuerst den linken Teil fertig sortieren, dann den rechten!
                 </div>
             </section>
 
-            <!-- Rechte Spalte: Zähler, Protokoll & Tipp -->
-            <aside class="side-panel" aria-label="Durchläufe und Protokoll">
-                <div class="panel stats-panel">
-                    <div class="stat-row">
-                        <div class="stat-box">
-                            <span class="stat-label">Durchläufe</span>
-                            <strong class="stat-value" id="pass-count">0</strong>
-                        </div>
-                        <div class="stat-box">
-                            <span class="stat-label">Vergleiche</span>
-                            <strong class="stat-value" id="compare-count">0</strong>
-                        </div>
-                    </div>
-                    <div class="progress-line">
-                        <span>Bereits fest sortierte Karten:</span>
-                        <strong id="sorted-progress">0 / 10</strong>
-                    </div>
+            <section class="panel exam-submit-card" aria-label="Durchläufe einloggen">
+                <h3>🔒 Ergebnis einloggen &amp; K1-Code erzeugen</h3>
+                <p class="exam-submit-desc">
+                    Seid ihr mit eurem echten Kartenstapel fertig? Gebt hier die gezählte Anzahl an <strong>Durchläufen</strong> ein, um euren persönlichen Einlogg-Code für die Lehrkraft zu erzeugen:
+                </p>
+                <div class="exam-submit-row analog-input-row">
+                    <input type="number" id="exam-passes-input" min="1" max="63" inputmode="numeric" placeholder="Anzahl Durchläufe (z. B. 6)" aria-label="Anzahl der gezählten Durchläufe">
+                    <button type="button" class="btn btn-primary" id="exam-lock-btn">🔒 Einloggen &amp; Code erzeugen</button>
                 </div>
-
-                <div class="panel log-panel">
-                    <div class="log-head">
-                        <h3>Durchlauf-Protokoll</h3>
-                        <span class="log-sub">Jeder Durchlauf = Pivot + Teilen</span>
-                    </div>
-                    <div class="log-list" id="log-list">
-                        <p class="log-empty">Noch kein Durchlauf abgeschlossen.</p>
-                    </div>
-                </div>
-
-                <div class="tip-box">
-                    <span class="tip-icon-badge" aria-hidden="true">🃏</span>
-                    <div class="tip-content">
-                        <strong class="tip-heading">Erst üben, dann echt legen</strong>
-                        <p>
-                            Probiere hier verschiedene Stapel aus (auch <strong>Zufall (10)</strong>), bis jeder Schritt sitzt. Danach sortierst du deinen echten Kartenstapel auf dem Tisch!
-                        </p>
-                    </div>
-                </div>
-            </aside>
+                <p class="exam-submit-feedback" id="exam-submit-feedback" aria-live="polite"></p>
+            </section>
         </main>
     </div>
 
@@ -168,15 +80,17 @@
                     4. <strong>Ende:</strong> Wenn jeder Stapel nur noch aus 1 Karte besteht, ist alles sortiert!
                 </blockquote>
                 <p class="story-tip">
-                    <strong>So arbeitest du hier:</strong> Übe und verstehe das Verfahren an den Beispiel- und Zufallsstapeln im Simulator. Sobald du sicher bist, legst du die eigentliche Prüfung mit den <strong>echten Karten</strong> auf deinem Tisch und zählst die Durchläufe!
+                    <strong>Nach dem Legen:</strong> Gebt die gezählte Anzahl an Durchläufen auf dieser Seite ein, zeigt den K1-Code der Lehrkraft und schaltet Modul 2 frei.
                 </p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" data-close-modal="story-modal">Zaubertisch öffnen</button>
+                <button type="button" class="btn btn-primary" data-close-modal="story-modal">Verstanden</button>
             </div>
         </div>
     </div>
 
+    <script defer src="../shared/einlogg-code.js"></script>
+    <script defer src="../shared/laufzettel.js"></script>
     <script defer src="app.js"></script>
 </body>
 </html>

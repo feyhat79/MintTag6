@@ -9,8 +9,17 @@
         { id: "vacuum", name: "Staubsauger" }
     ];
 
-    // Exakte Verkabelung gemäß Aufgabe 18
-    const SWITCHES = {
+    // Übungs-Verkabelung (absichtlich anders als in der Prüfung!)
+    const PRACTICE_SWITCHES = {
+        A: { id: "A", color: "#f97316", targets: ["laptop", "washer"] },
+        B: { id: "B", color: "#3b82f6", targets: ["washer", "tv", "vacuum"] },
+        C: { id: "C", color: "#16a34a", targets: ["laptop", "coffee"] },
+        D: { id: "D", color: "#eab308", targets: ["coffee", "vacuum"] },
+        E: { id: "E", color: "#dc2626", targets: ["washer", "tv", "coffee"] }
+    };
+
+    // Prüfungs-Verkabelung (exakte Original-Aufgabe)
+    const EXAM_SWITCHES = {
         A: { id: "A", color: "#f97316", targets: ["tv", "coffee", "vacuum"] },
         B: { id: "B", color: "#3b82f6", targets: ["laptop", "washer", "coffee"] },
         C: { id: "C", color: "#16a34a", targets: ["laptop", "tv", "vacuum"] },
@@ -18,37 +27,39 @@
         E: { id: "E", color: "#dc2626", targets: ["tv", "vacuum"] }
     };
 
+    const EXAM_STORAGE_KEY = "minttag_geraete_exam_v1";
+
     const PRESETS = {
         intro: {
             id: "intro",
-            title: "Einstieg: Nur den Computer einschalten",
-            goalText: "Ziel: Am Ende soll <strong>nur der Computer</strong> eingeschaltet sein (Tipp: 2 Knöpfe genügen!).",
-            targets: { laptop: true, washer: false, tv: false, coffee: false, vacuum: false }
-        },
-        main: {
-            id: "main",
-            title: "Original-Aufgabe: Fernseher & Kaffeemaschine",
-            goalText: "Ziel: Am Ende sollen <strong>nur der Fernseher und die Kaffeemaschine</strong> eingeschaltet sein.",
-            targets: { laptop: false, washer: false, tv: true, coffee: true, vacuum: false }
+            title: "Übung: Nur den Fernseher einschalten",
+            goalText: "Ziel: Am Ende soll <strong>nur der Fernseher</strong> eingeschaltet sein (Übung mit eigener Verkabelung).",
+            targets: { laptop: false, washer: false, tv: true, coffee: false, vacuum: false }
         },
         random: {
             id: "random",
-            title: "Zufalls-Challenge: Neue Ziel-Schaltung",
+            title: "Übung: Zufälliges Ziel",
             goalText: "",
             targets: { laptop: false, washer: false, tv: false, coffee: false, vacuum: false }
+        },
+        main: {
+            id: "main",
+            title: "Prüfung (Blind · 1 Versuch): Fernseher & Kaffeemaschine",
+            goalText: "Ziel: Am Ende sollen <strong>nur der Fernseher und die Kaffeemaschine</strong> eingeschaltet sein (ohne Live-Licht!).",
+            targets: { laptop: false, washer: false, tv: true, coffee: true, vacuum: false }
         }
     };
 
     const state = {
-        currentMode: "main",
+        currentMode: "intro", // "intro" | "random" | "main"
         presses: { A: 0, B: 0, C: 0, D: 0, E: 0 },
         hoverSwitch: null,
         pulseSwitch: null,
         pulseTimer: null,
-        theme: "dark"
+        examLocked: false
     };
+    let laufzettelCtrl = null;
 
-    const themeBtn = document.getElementById("theme-btn");
     const storyBtn = document.getElementById("story-btn");
     const storyModal = document.getElementById("story-modal");
 
@@ -67,36 +78,47 @@
     const resultIconEl = document.getElementById("result-icon");
     const resultTitleEl = document.getElementById("result-title");
     const resultDescEl = document.getElementById("result-desc");
+    const lockCircuitBtn = document.getElementById("lock-circuit-btn");
 
-    const activeSwitchesEl = document.getElementById("active-switches");
-    const onCountEl = document.getElementById("on-count");
-    const statusBadgeEl = document.getElementById("status-badge");
-
-    function applyTheme(theme) {
-        state.theme = theme === "light" ? "light" : "dark";
-        if (state.theme === "light") {
-            document.documentElement.setAttribute("data-theme", "light");
-            themeBtn.innerHTML = '<span aria-hidden="true">🌙</span> Dunkel';
-        } else {
-            document.documentElement.removeAttribute("data-theme");
-            themeBtn.innerHTML = '<span aria-hidden="true">☀️</span> Hell';
-        }
-        try {
-            localStorage.setItem("donnerkugeln-theme", state.theme);
-        } catch (_) {
-            // ignorieren
-        }
+    function getActiveSwitches() {
+        return state.currentMode === "main" ? EXAM_SWITCHES : PRACTICE_SWITCHES;
     }
 
     function getLevel() {
         return PRESETS[state.currentMode];
     }
 
+    function hasLockedLaufzettelCode() {
+        if (!window.MintLaufzettel) return false;
+        const st = window.MintLaufzettel.getState();
+        return Boolean(st.entries && st.entries[7] && st.entries[7].code);
+    }
+
+    function loadExamData() {
+        try {
+            const raw = localStorage.getItem(EXAM_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function saveExamData() {
+        if (state.currentMode !== "main") return;
+        try {
+            localStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify({
+                presses: state.presses,
+                examLocked: state.examLocked
+            }));
+        } catch (_) {}
+    }
+
     function getDeviceState() {
+        const switches = getActiveSwitches();
         const result = { laptop: false, washer: false, tv: false, coffee: false, vacuum: false };
-        Object.keys(SWITCHES).forEach((swKey) => {
+        Object.keys(switches).forEach((swKey) => {
             if (state.presses[swKey] % 2 === 1) {
-                SWITCHES[swKey].targets.forEach((devId) => {
+                switches[swKey].targets.forEach((devId) => {
                     result[devId] = !result[devId];
                 });
             }
@@ -109,7 +131,6 @@
         let targets = null;
         let onNames = [];
 
-        // Sicherstellen, dass mindestens 1 und höchstens 4 Geräte an sein sollen
         while (!targets || onNames.length === 0 || onNames.length === 5) {
             const combo = {};
             keys.forEach((k) => {
@@ -118,7 +139,7 @@
             targets = { laptop: false, washer: false, tv: false, coffee: false, vacuum: false };
             keys.forEach((k) => {
                 if (combo[k]) {
-                    SWITCHES[k].targets.forEach((d) => {
+                    PRACTICE_SWITCHES[k].targets.forEach((d) => {
                         targets[d] = !targets[d];
                     });
                 }
@@ -188,7 +209,6 @@
             </svg>`;
         }
 
-        // Staubsauger
         const wind = isOn
             ? `<path d="M12 48 H20 M10 53 H18" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>`
             : "";
@@ -212,11 +232,12 @@
 
     function renderDevices() {
         const current = getDeviceState();
+        const isBlind = state.currentMode === "main";
 
         devicesRowEl.innerHTML = "";
 
         DEVICES.forEach((dev) => {
-            const isOn = current[dev.id];
+            const isOn = isBlind ? false : current[dev.id];
 
             const card = document.createElement("div");
             card.className = "device-card";
@@ -226,7 +247,7 @@
             card.innerHTML = `
                 ${createDeviceSvg(dev.id, isOn)}
                 <span class="device-name">${dev.name}</span>
-                <span class="state-pill ${isOn ? "on" : "off"}">${isOn ? "EIN" : "AUS"}</span>
+                <span class="state-pill ${isBlind ? "off" : (isOn ? "on" : "off")}">${isBlind ? "Verdeckt (?)" : (isOn ? "EIN" : "AUS")}</span>
             `;
 
             devicesRowEl.appendChild(card);
@@ -237,11 +258,12 @@
 
     function drawWires() {
         const SVG_NS = "http://www.w3.org/2000/svg";
+        const switches = getActiveSwitches();
         const boardRect = circuitBoardEl.getBoundingClientRect();
         wiringSvgEl.setAttribute("viewBox", `0 0 ${boardRect.width} ${boardRect.height}`);
         wiringSvgEl.innerHTML = "";
 
-        Object.values(SWITCHES).forEach((sw) => {
+        Object.values(switches).forEach((sw) => {
             const swEl = circuitBoardEl.querySelector(`.switch-btn[data-switch="${sw.id}"]`);
             if (!swEl) return;
             const swRect = swEl.getBoundingClientRect();
@@ -274,13 +296,12 @@
                 wirePath.setAttribute("class", "wire-line");
                 group.appendChild(wirePath);
 
-                if (isActive) {
+                if (isActive && state.currentMode !== "main") {
                     const corePath = document.createElementNS(SVG_NS, "path");
                     corePath.setAttribute("d", pathData);
                     corePath.setAttribute("class", "wire-core");
                     group.appendChild(corePath);
 
-                    // 3 feine, ruhige Licht-Kügelchen komplett innerhalb der Leitung
                     const duration = "3.3s";
                     const offsets = ["0s", "-1.1s", "-2.2s"];
                     offsets.forEach((beginOffset) => {
@@ -329,12 +350,12 @@
             const id = group.getAttribute("data-switch");
             const isActive = state.presses[id] % 2 === 1;
             const classes = ["wire-group"];
-            if (isActive) classes.push("is-active");
-            if (state.pulseSwitch === id) classes.push("is-pulse");
+            if (isActive && state.currentMode !== "main") classes.push("is-active");
+            if (state.pulseSwitch === id && state.currentMode !== "main") classes.push("is-pulse");
             if (focusSwitch) {
                 if (focusSwitch === id) {
                     classes.push("is-highlighted");
-                } else if (!isActive) {
+                } else if (!isActive || state.currentMode === "main") {
                     classes.push("is-dimmed");
                 }
             }
@@ -343,57 +364,84 @@
     }
 
     function renderSwitches() {
+        const isLockedExam = state.currentMode === "main" && state.examLocked;
         switchButtons.forEach((btn) => {
             const id = btn.dataset.switch;
             const count = state.presses[id];
             const isOdd = count % 2 === 1;
             const countEl = document.getElementById(`count-${id}`);
-            countEl.textContent = `${isOdd ? "EIN" : "AUS"} · ${count}×`;
+            countEl.textContent = isOdd ? "EIN" : "AUS";
             btn.classList.toggle("is-odd", isOdd);
+            btn.disabled = isLockedExam;
             btn.setAttribute("aria-pressed", String(isOdd));
         });
     }
 
     function updateStatusAndBanner() {
         const level = getLevel();
+        const switches = getActiveSwitches();
         const current = getDeviceState();
-        const activeKeys = Object.keys(SWITCHES).filter((k) => state.presses[k] % 2 === 1);
+        const activeKeys = Object.keys(switches).filter((k) => state.presses[k] % 2 === 1);
         const totalPresses = Object.values(state.presses).reduce((a, b) => a + b, 0);
         const onDevices = DEVICES.filter((d) => current[d.id]).map((d) => d.name);
+        const isBlind = state.currentMode === "main";
 
-        activeSwitchesEl.textContent = activeKeys.length > 0 ? activeKeys.join(", ") : "Keine";
-        onCountEl.textContent = `${onDevices.length} / ${DEVICES.length}`;
+        if (lockCircuitBtn) {
+            lockCircuitBtn.classList.toggle("hidden", !isBlind || state.examLocked);
+        }
+        resetBtn.classList.toggle("hidden", isBlind && state.examLocked);
+        resetBtn.disabled = isBlind && state.examLocked;
+
+        if (isBlind) {
+            if (state.examLocked) {
+                const code = hasLockedLaufzettelCode()
+                    ? window.MintLaufzettel.getState().entries[7].code
+                    : "–";
+                setBanner(
+                    "info",
+                    "🔒",
+                    `Prüfung abgeschlossen! Code: ${code}`,
+                    `Eingeloggte Knöpfe: ${activeKeys.length > 0 ? activeKeys.join(", ") : "Keine"}. Zeige den Code unten auf dem Laufzettel der Lehrkraft!`
+                );
+            } else {
+                setBanner(
+                    "neutral",
+                    "🎯",
+                    activeKeys.length > 0
+                        ? `Ausgewählte Knöpfe: ${activeKeys.join(" + ")}`
+                        : "Prüfungs-Modus (Blind · 1 Versuch)",
+                    "Zähle anhand der farbigen Kabel selbst mit und logge deine Schaltung danach fest ein."
+                );
+            }
+            return;
+        }
 
         const solved = DEVICES.every((d) => current[d.id] === level.targets[d.id]);
-
         if (solved) {
-            statusBadgeEl.textContent = "Ziel erreicht ✓";
             setBanner(
                 "success",
                 "🎉",
-                `Geschafft! Mit den Knöpfen ${activeKeys.join(" + ")} stimmt die Schaltung exakt!`,
-                "Jedes gewünschte Gerät ist eingeschaltet und alle anderen bleiben aus."
+                `Geschafft! Mit ${activeKeys.join(" + ")} stimmt die Übungs-Schaltung!`,
+                "Probiere noch ein neues Übungsziel oder wechsle in die Prüfung (Blind), wenn du bereit bist."
             );
             return;
         }
 
         if (totalPresses === 0) {
-            statusBadgeEl.textContent = "Noch offen";
             setBanner(
                 "neutral",
                 "🔌",
                 "Zu Beginn sind alle 5 Geräte ausgeschaltet!",
-                "Tippe einen der Knöpfe A bis E an, um alle verbundenen Geräte umzuschalten. Fahre über einen Knopf, um seine Kabel zu markieren."
+                "Tippe auf die Knöpfe A–E und beobachte die Übungs-Verkabelung. (Achtung: In der Prüfung liegen andere Kabel!)"
             );
             return;
         }
 
-        statusBadgeEl.textContent = "Noch offen";
         setBanner(
             "info",
             "⚡",
             `Aktuell eingeschaltet: ${onDevices.length > 0 ? onDevices.join(", ") : "Kein Gerät"}`,
-            "Beobachte, welche Geräte reagieren, und teste weitere Knopf-Kombinationen."
+            `Aktive Knöpfe: ${activeKeys.length > 0 ? activeKeys.join(", ") : "Keine"}.`
         );
     }
 
@@ -401,10 +449,12 @@
         const level = getLevel();
         circuitTitleEl.textContent = level.title;
         circuitGoalTextEl.innerHTML = level.goalText;
-        newRandomBtn.classList.toggle("hidden", state.currentMode !== "random");
+        newRandomBtn.classList.toggle("hidden", state.currentMode === "main");
 
         modeButtons.forEach((btn) => {
-            btn.classList.toggle("active", btn.dataset.mode === state.currentMode);
+            const isPracticeBtn = btn.dataset.mode === "intro";
+            const active = isPracticeBtn ? state.currentMode !== "main" : state.currentMode === "main";
+            btn.classList.toggle("active", active);
         });
     }
 
@@ -416,25 +466,55 @@
     }
 
     function resetPresses() {
+        if (state.currentMode === "main" && state.examLocked) return;
         Object.keys(state.presses).forEach((k) => {
             state.presses[k] = 0;
         });
         state.pulseSwitch = null;
+        if (state.currentMode === "main") saveExamData();
         renderAll();
     }
 
-    function switchMode(modeId) {
-        if (!PRESETS[modeId] || modeId === state.currentMode) return;
-        state.currentMode = modeId;
-        if (modeId === "random" && !PRESETS.random.goalText) {
+    function switchMode(modeId, fromSaved = false) {
+        if (modeId === "main") {
+            const saved = loadExamData();
+            if (!fromSaved && !saved) {
+                const ok = window.confirm(
+                    "Prüfungs-Modus (Blind · 1 Versuch) starten?\n\nIn der Prüfung liegen andere Kabel als in der Übung und die Geräte bleiben verdeckt. Nach dem Einloggen steht dein Ergebnis fest."
+                );
+                if (!ok) return;
+            }
+            state.currentMode = "main";
+            if (saved && saved.presses) {
+                state.presses = { A: 0, B: 0, C: 0, D: 0, E: 0, ...saved.presses };
+                state.examLocked = Boolean(saved.examLocked);
+            } else {
+                state.presses = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+                state.examLocked = false;
+                saveExamData();
+            }
+            state.pulseSwitch = null;
+            renderAll();
+            return;
+        }
+
+        if (state.currentMode === "main" && !state.examLocked) {
+            // Während ungeloggter Prüfung darf man zurück? Lieber sperren oder nur mit Warnung, damit man nicht in die Prüfung spickt (allerdings sind Übungs-Kabel eh anders!)
+        }
+
+        state.currentMode = modeId === "random" ? "random" : "intro";
+        if (state.currentMode === "random" && !PRESETS.random.goalText) {
             generateRandomChallenge();
         }
-        resetPresses();
+        state.presses = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+        state.pulseSwitch = null;
+        renderAll();
     }
 
     switchButtons.forEach((btn) => {
         const id = btn.dataset.switch;
         btn.addEventListener("click", () => {
+            if (state.currentMode === "main" && state.examLocked) return;
             state.presses[id] += 1;
             state.pulseSwitch = id;
             if (state.pulseTimer) clearTimeout(state.pulseTimer);
@@ -442,6 +522,7 @@
                 state.pulseSwitch = null;
                 updateWireHighlights();
             }, 460);
+            if (state.currentMode === "main") saveExamData();
             renderAll();
         });
 
@@ -458,21 +539,46 @@
     });
 
     modeButtons.forEach((btn) => {
-        btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+        btn.addEventListener("click", () => switchMode(btn.dataset.mode, false));
     });
 
     newRandomBtn.addEventListener("click", () => {
+        if (state.currentMode === "main") return;
         generateRandomChallenge();
+        state.currentMode = "random";
         resetPresses();
     });
 
+    if (lockCircuitBtn) {
+        lockCircuitBtn.addEventListener("click", () => {
+            if (state.currentMode !== "main" || state.examLocked) return;
+            if (!window.MintEinlogg || !window.MintLaufzettel) return;
+
+            const activeCount = Object.values(state.presses).filter((c) => c % 2 === 1).length;
+            if (activeCount === 0) {
+                const okEmpty = window.confirm("Du hast noch keinen Knopf ausgewählt. Wirklich einloggen?");
+                if (!okEmpty) return;
+            }
+
+            const current = getDeviceState();
+            const targets = PRESETS.main.targets;
+            const wrongCount = DEVICES.filter((d) => current[d.id] !== targets[d.id]).length;
+            const exact = wrongCount === 0;
+            const code = window.MintEinlogg.generateCode(7, exact, wrongCount);
+
+            state.examLocked = true;
+            saveExamData();
+            window.MintLaufzettel.recordResult(7, {
+                code,
+                summary: "Schaltung eingeloggt",
+            });
+            renderAll();
+            if (laufzettelCtrl) laufzettelCtrl.refresh();
+        });
+    }
+
     resetBtn.addEventListener("click", resetPresses);
-
     window.addEventListener("resize", drawWires);
-
-    themeBtn.addEventListener("click", () => {
-        applyTheme(state.theme === "dark" ? "light" : "dark");
-    });
 
     storyBtn.addEventListener("click", () => storyModal.classList.remove("hidden"));
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
@@ -485,11 +591,23 @@
         if (e.target === storyModal) storyModal.classList.add("hidden");
     });
 
-    try {
-        const savedTheme = localStorage.getItem("donnerkugeln-theme");
-        applyTheme(savedTheme === "light" ? "light" : "dark");
-    } catch (_) {
-        applyTheme("dark");
+    // Start
+    document.documentElement.setAttribute("data-theme", "light");
+    if (window.MintLaufzettel) {
+        window.MintLaufzettel.enforceStepGuard(5, { homeHref: "../index.html" });
     }
-    renderAll();
+
+    if (loadExamData()) {
+        switchMode("main", true);
+    } else {
+        renderAll();
+    }
+
+    if (window.MintLaufzettel) {
+        laufzettelCtrl = window.MintLaufzettel.mountStationBar({
+            stepNumber: 5,
+            mountInsideSelector: ".app-shell",
+            homeHref: "../index.html",
+        });
+    }
 })();

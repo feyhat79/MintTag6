@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MC-Test: Wie denken Computer? – MINT-Tag</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="quiz-glow" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">🧠</div>
+                <div class="brand-text">
+                    <h1>6. MC-Test: Wie denken Computer?</h1>
+                    <p class="subtitle">Beantworte die 5 Informatik-Fragen zu deinen Stationen – jede richtige Antwort zieht <strong>−2 Punkte</strong> ab!</p>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Laufzettel</a>
+                <button type="button" class="btn btn-secondary btn-compact" id="theme-btn" aria-label="Farbschema wechseln">
+                    <span aria-hidden="true">☀️</span> Hell
+                </button>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="intro-banner">
+                <div>
+                    <h2>Informatik steckt überall drin!</h2>
+                    <p>
+                        In den 5 Stationen habt ihr genau die Tricks genutzt, mit denen auch echte Computer arbeiten.
+                        Besprecht jede Frage kurz in eurer Gruppe und wählt die beste Antwort aus.
+                    </p>
+                </div>
+                <div class="progress-badge" id="progress-badge">0 / 5 beantwortet</div>
+            </section>
+
+            <form id="mc-form" class="questions-stack" novalidate>
+                <!-- Per JS befüllt -->
+            </form>
+
+            <section class="submit-panel" id="submit-panel">
+                <div class="submit-info">
+                    <strong id="submit-title">Bereit zum Einloggen?</strong>
+                    <p id="submit-desc">Wähle bei allen 5 Fragen eine Antwort aus. Nach dem Einloggen erhältst du euren M11-Einlogg-Code für die Lehrkraft.</p>
+                </div>
+                <button type="button" class="btn btn-primary" id="lock-quiz-btn" disabled>
+                    🔒 Antworten einloggen &amp; Code erzeugen
+                </button>
+            </section>
+
+            <div id="laufzettel-anchor"></div>
+        </main>
+    </div>
+
+    <script defer src="../shared/einlogg-code.js"></script>
+    <script defer src="../shared/laufzettel.js"></script>
+    <script defer src="app.js"></script>
+</body>
+</html>

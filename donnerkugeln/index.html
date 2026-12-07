@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -19,24 +19,17 @@
                     </svg>
                 </div>
                 <div class="brand-text">
-                    <h1>Die Prüfung der Donnerkugeln</h1>
+                    <h1>3. Die schwere Kugel (Donnerkugeln)</h1>
                     <p class="subtitle">Finde die schwerere Kugel mit möglichst wenigen Wiegungen</p>
                 </div>
             </div>
 
             <div class="topbar-actions">
-                <div class="rounds-tracker" aria-label="Fortschritt der 3 Pflichtspiele">
-                    <span class="tracker-label">Prüfungs-Spiele:</span>
-                    <div class="round-badges" id="round-badges">
-                        <span class="round-pill" data-round="1" title="Spiel 1">1</span>
-                        <span class="round-pill" data-round="2" title="Spiel 2">2</span>
-                        <span class="round-pill" data-round="3" title="Spiel 3">3</span>
-                    </div>
+                <div class="mode-switch" role="group" aria-label="Modus wählen">
+                    <button type="button" class="mode-pill active" id="mode-practice-btn" data-mode="practice">Übung (frei testen)</button>
+                    <button type="button" class="mode-pill" id="mode-exam-btn" data-mode="exam">Prüfung (1 Versuch)</button>
                 </div>
-                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Stationen</a>
-                <button type="button" class="btn btn-secondary btn-compact" id="theme-btn" aria-label="Farbschema wechseln">
-                    <span aria-hidden="true">☀️</span> Hell
-                </button>
+                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Laufzettel</a>
                 <button type="button" class="btn btn-secondary btn-compact" id="story-btn">
                     <span aria-hidden="true">📖</span> Auftrag
                 </button>
@@ -179,14 +172,6 @@
                             <span class="metric-label">Wiegungen</span>
                             <span class="metric-value" id="weigh-count">0</span>
                         </div>
-                        <div class="metric">
-                            <span class="metric-label">Aktuelles Spiel</span>
-                            <span class="metric-value" id="current-round-num">1</span>
-                        </div>
-                        <div class="metric">
-                            <span class="metric-label">Bestwert</span>
-                            <span class="metric-value" id="best-score">–</span>
-                        </div>
                     </div>
 
                     <div class="last-result neutral" id="last-result-box" aria-live="polite">
@@ -301,6 +286,8 @@
         </div>
     </div>
 
+    <script defer src="../shared/einlogg-code.js"></script>
+    <script defer src="../shared/laufzettel.js"></script>
     <script defer src="app.js"></script>
 </body>
 </html>

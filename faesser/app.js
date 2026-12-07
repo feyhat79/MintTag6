@@ -2,37 +2,35 @@
     "use strict";
 
     const MODES = {
-        main: { id: "main", label: "Hauptprüfung", barrels: 8, servants: 3 },
-        simple: { id: "simple", label: "Vereinfachte Version", barrels: 4, servants: 2 }
+        simple: { id: "simple", label: "Übung", barrels: 4, servants: 2 },
+        main: { id: "main", label: "Prüfung", barrels: 8, servants: 3 }
     };
+    const EXAM_STORAGE_KEY = "minttag_faesser_exam_v1";
 
     function createEmptyPlan(servants, barrels) {
         return Array.from({ length: servants }, () => Array(barrels).fill(false));
     }
 
     const state = {
-        currentMode: "main",
+        currentMode: "simple",
         plans: {
-            main: createEmptyPlan(MODES.main.servants, MODES.main.barrels),
-            simple: createEmptyPlan(MODES.simple.servants, MODES.simple.barrels)
+            simple: createEmptyPlan(MODES.simple.servants, MODES.simple.barrels),
+            main: createEmptyPlan(MODES.main.servants, MODES.main.barrels)
         },
-        solvedModes: new Set(),
         isSimulating: false,
         simActive: false,
         simSolvedGuess: false,
         poisonedBarrel: null,
-        pickedBarrel: null,
-        theme: "dark"
+        pickedBarrel: null
     };
+    let laufzettelCtrl = null;
 
     // DOM-Elemente
-    const themeBtn = document.getElementById("theme-btn");
     const storyBtn = document.getElementById("story-btn");
     const storyModal = document.getElementById("story-modal");
 
     const modeButtons = document.querySelectorAll(".mode-pill");
     const matrixTitleEl = document.getElementById("matrix-title");
-    const goalTextEl = document.getElementById("goal-text");
     const planTableEl = document.getElementById("plan-table");
     const clearPlanBtn = document.getElementById("clear-plan-btn");
     const simulateBtn = document.getElementById("simulate-btn");
@@ -47,30 +45,40 @@
     const servantResultsEl = document.getElementById("servant-results");
     const barrelPickGridEl = document.getElementById("barrel-pick-grid");
 
-    const statusBadgeEl = document.getElementById("status-badge");
-
-    function applyTheme(theme) {
-        state.theme = theme === "light" ? "light" : "dark";
-        if (state.theme === "light") {
-            document.documentElement.setAttribute("data-theme", "light");
-            themeBtn.innerHTML = '<span aria-hidden="true">🌙</span> Dunkel';
-        } else {
-            document.documentElement.removeAttribute("data-theme");
-            themeBtn.innerHTML = '<span aria-hidden="true">☀️</span> Hell';
-        }
-        try {
-            localStorage.setItem("donnerkugeln-theme", state.theme);
-        } catch (_) {
-            // Speicher blockiert -> ignorieren
-        }
-    }
-
     function getMode() {
         return MODES[state.currentMode];
     }
 
     function getPlan() {
         return state.plans[state.currentMode];
+    }
+
+    function hasLockedLaufzettelCode() {
+        if (!window.MintLaufzettel) return false;
+        const st = window.MintLaufzettel.getState();
+        return Boolean(st.entries && st.entries[4] && st.entries[4].code);
+    }
+
+    function loadExamData() {
+        try {
+            const raw = localStorage.getItem(EXAM_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function saveExamData() {
+        if (state.currentMode !== "main") return;
+        try {
+            localStorage.setItem(EXAM_STORAGE_KEY, JSON.stringify({
+                plan: state.plans.main,
+                poisonedBarrel: state.poisonedBarrel,
+                simActive: state.simActive,
+                simSolvedGuess: state.simSolvedGuess,
+                pickedBarrel: state.pickedBarrel
+            }));
+        } catch (_) {}
     }
 
     function setBanner(variant, icon, title, desc) {
@@ -90,15 +98,13 @@
         return code;
     }
 
-    function hasDuplicateColumns() {
+    function countUniqueColumns() {
         const { barrels } = getMode();
         const seen = new Set();
         for (let b = 0; b < barrels; b++) {
-            const code = getBarrelCode(b);
-            if (seen.has(code)) return true;
-            seen.add(code);
+            seen.add(getBarrelCode(b));
         }
-        return false;
+        return seen.size;
     }
 
     function createBarrelSvg(num) {
@@ -110,27 +116,39 @@
         </svg>`;
     }
 
+    function isExamFrozen() {
+        return state.currentMode === "main" && (state.simActive || state.simSolvedGuess);
+    }
+
     function renderModeControls() {
         const { barrels, servants } = getMode();
-        matrixTitleEl.textContent = `Trink-Plan: ${barrels} Fässer & ${servants} Diener`;
-        goalTextEl.innerHTML =
-            `Erstelle einen Trinkplan für die <strong>${barrels} Fässer und ${servants} Diener</strong>, ` +
-            `bei dem du nach <strong>4 Tagen immer sicher weißt</strong>, welches Fass vergiftet ist!`;
+        const isMain = state.currentMode === "main";
+        const frozen = isExamFrozen();
+
+        matrixTitleEl.textContent = isMain
+            ? `Prüfung: ${barrels} Fässer & ${servants} Diener (1 Versuch)`
+            : `Übung: ${barrels} Fässer & ${servants} Diener`;
 
         modeButtons.forEach((btn) => {
             btn.classList.toggle("active", btn.dataset.mode === state.currentMode);
         });
+
+        clearPlanBtn.classList.toggle("hidden", isMain && frozen);
+        clearPlanBtn.disabled = state.isSimulating || (isMain && frozen);
+        simulateBtn.disabled = state.isSimulating || (isMain && frozen);
+        simulateBtn.innerHTML = isMain && frozen
+            ? '<span aria-hidden="true">🔒</span> Plan festgelegt'
+            : '<span aria-hidden="true">⏳</span> 4 Tage vorspulen';
     }
 
     function renderMatrix() {
         const { barrels, servants } = getMode();
         const plan = getPlan();
+        const frozen = isExamFrozen();
 
         planTableEl.innerHTML = "";
 
         const thead = document.createElement("thead");
-
-        // Zeile 1: Eigene Zelle für die Fässer-Überschrift
         const groupRow = document.createElement("tr");
         const cornerTop = document.createElement("th");
         cornerTop.className = "corner-top-cell";
@@ -144,7 +162,6 @@
         groupRow.appendChild(barrelsGroupTh);
         thead.appendChild(groupRow);
 
-        // Zeile 2: Eigene Zelle für Diener-Überschrift + je ein Fass pro Spalte
         const headRow = document.createElement("tr");
         const servantHeadTh = document.createElement("th");
         servantHeadTh.className = "servant-col-head";
@@ -184,6 +201,7 @@
                 const btn = document.createElement("button");
                 btn.type = "button";
                 btn.className = "cell-btn" + (checked ? " checked" : "");
+                btn.disabled = frozen;
                 btn.innerHTML = checked
                     ? '<span class="cup-icon" aria-hidden="true">🍷</span>'
                     : '<span class="empty-dot" aria-hidden="true">+</span>';
@@ -212,6 +230,7 @@
         guessAreaEl.classList.remove("hidden");
         const { barrels, servants } = getMode();
         const plan = getPlan();
+        const isPractice = state.currentMode === "simple";
 
         servantResultsEl.innerHTML = "";
         for (let s = 0; s < servants; s++) {
@@ -233,10 +252,14 @@
             btn.disabled = state.simSolvedGuess;
 
             if (state.simSolvedGuess) {
-                if (b === state.poisonedBarrel) {
-                    btn.classList.add("correct");
+                if (isPractice) {
+                    if (b === state.poisonedBarrel) {
+                        btn.classList.add("correct");
+                    } else if (b === state.pickedBarrel) {
+                        btn.classList.add("wrong");
+                    }
                 } else if (b === state.pickedBarrel) {
-                    btn.classList.add("wrong");
+                    btn.classList.add("correct");
                 }
             }
 
@@ -245,36 +268,30 @@
         }
     }
 
-    function renderStatus() {
-        const isSolved = state.solvedModes.has(state.currentMode);
-        statusBadgeEl.textContent = isSolved ? "Gelöst ✓" : "Noch offen";
-        statusBadgeEl.style.color = isSolved ? "var(--success)" : "var(--gold-bright)";
-    }
-
     function renderAll() {
         renderModeControls();
         renderMatrix();
-        renderStatus();
         renderSimulationArea();
     }
 
     // --- Aktionen ---
     function toggleCell(servantIndex, barrelIndex) {
-        if (state.isSimulating) return;
+        if (state.isSimulating || isExamFrozen()) return;
         const plan = getPlan();
         plan[servantIndex][barrelIndex] = !plan[servantIndex][barrelIndex];
         state.simActive = false;
         state.simSolvedGuess = false;
+        if (state.currentMode === "main") saveExamData();
         renderAll();
     }
 
     function clearCurrentPlan() {
-        if (state.isSimulating) return;
+        if (state.isSimulating || isExamFrozen()) return;
         const { servants, barrels } = getMode();
         state.plans[state.currentMode] = createEmptyPlan(servants, barrels);
-        state.solvedModes.delete(state.currentMode);
         state.simActive = false;
         state.simSolvedGuess = false;
+        if (state.currentMode === "main") saveExamData();
         setBanner(
             "neutral",
             "🍷",
@@ -287,17 +304,22 @@
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
     async function startSimulation() {
-        if (state.isSimulating) return;
+        if (state.isSimulating || isExamFrozen()) return;
         state.isSimulating = true;
-        simulateBtn.disabled = true;
-        clearPlanBtn.disabled = true;
 
         const { barrels } = getMode();
-        state.poisonedBarrel = Math.floor(Math.random() * barrels);
+        if (state.currentMode === "simple") {
+            state.poisonedBarrel = Math.floor(Math.random() * barrels);
+        } else if (state.poisonedBarrel === null) {
+            state.poisonedBarrel = Math.floor(Math.random() * barrels);
+        }
         state.pickedBarrel = null;
         state.simSolvedGuess = false;
         state.simActive = false;
-        renderSimulationArea();
+        if (state.currentMode === "main") {
+            saveExamData();
+        }
+        renderAll();
 
         setBanner("info", "⏳", "Tag 1: Alle Diener probieren …", "Dein Trink-Plan wird ausgeführt.");
         await sleep(260);
@@ -308,8 +330,9 @@
 
         state.isSimulating = false;
         state.simActive = true;
-        simulateBtn.disabled = false;
-        clearPlanBtn.disabled = false;
+        if (state.currentMode === "main") {
+            saveExamData();
+        }
         dayCounterEl.textContent = "Tag 4: Auswertung!";
 
         setBanner(
@@ -318,7 +341,7 @@
             "Tag 4 ist da! Schau dir die Diener an:",
             "Welches Fass passt genau zu den kranken und gesunden Dienern?"
         );
-        renderSimulationArea();
+        renderAll();
     }
 
     function submitBarrelGuess(barrelIndex) {
@@ -326,24 +349,57 @@
         state.pickedBarrel = barrelIndex;
         state.simSolvedGuess = true;
 
-        const isPlanUnique = !hasDuplicateColumns();
+        const { barrels } = getMode();
+        const uniqueCols = countUniqueColumns();
+        const redundancies = barrels - uniqueCols;
         const won = barrelIndex === state.poisonedBarrel;
 
+        if (state.currentMode === "main") {
+            saveExamData();
+            let code = "";
+            if (window.MintEinlogg && window.MintLaufzettel) {
+                if (redundancies === 0 && won) {
+                    code = window.MintEinlogg.generateCode(4, true, 0);
+                } else if (redundancies === 0 && !won) {
+                    code = window.MintEinlogg.generateCode(4, true, 1);
+                } else if (won) {
+                    code = window.MintEinlogg.generateCode(4, false, Math.min(7, redundancies));
+                } else {
+                    code = window.MintEinlogg.generateCode(4, false, 10);
+                }
+                window.MintLaufzettel.recordResult(4, {
+                    code,
+                    summary: `Fass ${barrelIndex + 1} gewählt`,
+                });
+            }
+
+            setBanner(
+                "info",
+                "🔒",
+                `Prüfung abgeschlossen! Code: ${code}`,
+                "Euer Ergebnis wurde unten im Laufzettel gespeichert. Zeigt den Code der Lehrkraft!"
+            );
+            renderAll();
+            if (laufzettelCtrl) laufzettelCtrl.refresh();
+            return;
+        }
+
+        // Übungs-Modus (4x2): sofortiges pädagogisches Feedback
+        const isPlanUnique = redundancies === 0;
         if (won) {
             if (isPlanUnique) {
-                state.solvedModes.add(state.currentMode);
                 setBanner(
                     "success",
                     "🎉",
                     `Richtig! Fass ${barrelIndex + 1} war vergiftet – und dein Plan ist zu 100 % sicher!`,
-                    "Du kannst deinen Plan jederzeit noch weiter testen (‚4 Tage vorspulen‘)."
+                    "Wenn du dich sicher fühlst, wechsle oben auf „Prüfung (8×3 · 1 Versuch)“."
                 );
             } else {
                 setBanner(
                     "info",
                     "🍀",
-                    `Treffer! Fass ${barrelIndex + 1} war vergiftet – aber war das sicher oder Glück?`,
-                    "Prüfe selbst in deiner Tabelle, ob wirklich jedes Fass ein eigenes Muster hat, und teste noch einmal!"
+                    `Treffer! Fass ${barrelIndex + 1} war vergiftet – aber es gibt noch ${redundancies} doppelte Spalte(n).`,
+                    "Versuche in der Übung einen Plan ohne doppelte Spalten zu bauen!"
                 );
             }
         } else {
@@ -354,7 +410,7 @@
                     "error",
                     "❌",
                     `Verwechselt! Es war Fass ${state.poisonedBarrel + 1} (nicht Fass ${barrelIndex + 1}).`,
-                    "Beide Fässer hatten genau dasselbe Muster in deinem Plan – deshalb konnte man sie nicht unterscheiden!"
+                    "Beide Fässer hatten genau dasselbe Muster in deinem Plan!"
                 );
             } else {
                 setBanner(
@@ -369,33 +425,97 @@
         renderAll();
     }
 
-    function switchMode(modeId) {
-        if (state.isSimulating || !MODES[modeId] || modeId === state.currentMode) return;
-        state.currentMode = modeId;
-        state.simActive = false;
-        state.simSolvedGuess = false;
+    function switchMode(modeId, fromSaved = false) {
+        if (state.isSimulating || !MODES[modeId]) return;
+        if (modeId === state.currentMode && !fromSaved) return;
 
-        const { label, barrels, servants } = getMode();
-        setBanner(
-            "neutral",
-            "🍷",
-            `${label} gewählt (${barrels} Fässer, ${servants} Diener)`,
-            "Lege fest, welcher Diener aus welchen Fässern probiert, und spule dann 4 Tage vor."
-        );
+        if (state.currentMode === "main" && modeId === "simple" && (state.simActive || state.simSolvedGuess) && !state.simSolvedGuess) {
+            setBanner("error", "⏳", "Bitte erst Fass auswählen!", "Schließe die laufende Auswertung in der Prüfung zuerst ab.");
+            return;
+        }
+
+        if (modeId === "main" && !fromSaved) {
+            const saved = loadExamData();
+            if (!saved) {
+                const ok = window.confirm(
+                    "Prüfungs-Modus (8×3) starten?\n\nIm Prüfungs-Modus habt ihr genau 1 Versuch (nach ‚4 Tage vorspulen‘ steht euer Trinkplan fest)."
+                );
+                if (!ok) return;
+                state.poisonedBarrel = Math.floor(Math.random() * MODES.main.barrels);
+                state.currentMode = "main";
+                state.simActive = false;
+                state.simSolvedGuess = false;
+                state.pickedBarrel = null;
+                saveExamData();
+            } else {
+                loadSavedExamState(saved);
+            }
+        } else if (modeId === "main" && fromSaved) {
+            const saved = loadExamData();
+            if (saved) loadSavedExamState(saved);
+        } else {
+            state.currentMode = "simple";
+            state.simActive = false;
+            state.simSolvedGuess = false;
+            state.pickedBarrel = null;
+        }
+
+        if (state.currentMode === "main") {
+            if (state.simSolvedGuess && hasLockedLaufzettelCode()) {
+                const code = window.MintLaufzettel.getState().entries[4].code;
+                setBanner(
+                    "info",
+                    "🔒",
+                    `Prüfung abgeschlossen! Code: ${code}`,
+                    "Euer Ergebnis wurde unten im Laufzettel gespeichert. Zeigt den Code der Lehrkraft!"
+                );
+            } else if (state.simActive) {
+                setBanner(
+                    "info",
+                    "🔍",
+                    "Tag 4 ist da! Schau dir die Diener an:",
+                    "Welches Fass passt genau zu den kranken und gesunden Dienern?"
+                );
+            } else {
+                setBanner(
+                    "neutral",
+                    "🎯",
+                    "Prüfungs-Modus (8 Fässer · 3 Diener · 1 Versuch)",
+                    "Erstelle deinen Trinkplan und spule dann 4 Tage vor."
+                );
+            }
+        } else {
+            setBanner(
+                "neutral",
+                "🍷",
+                "Übung gewählt (4 Fässer, 2 Diener)",
+                "Lege fest, welcher Diener aus welchen Fässern probiert, und spule dann 4 Tage vor."
+            );
+        }
+
         renderAll();
+    }
+
+    function loadSavedExamState(saved) {
+        state.currentMode = "main";
+        if (Array.isArray(saved.plan) && saved.plan.length === MODES.main.servants) {
+            state.plans.main = saved.plan;
+        }
+        state.poisonedBarrel = typeof saved.poisonedBarrel === "number"
+            ? saved.poisonedBarrel
+            : Math.floor(Math.random() * MODES.main.barrels);
+        state.simActive = Boolean(saved.simActive);
+        state.simSolvedGuess = Boolean(saved.simSolvedGuess);
+        state.pickedBarrel = typeof saved.pickedBarrel === "number" ? saved.pickedBarrel : null;
     }
 
     // --- Event Listener ---
     modeButtons.forEach((btn) => {
-        btn.addEventListener("click", () => switchMode(btn.dataset.mode));
+        btn.addEventListener("click", () => switchMode(btn.dataset.mode, false));
     });
 
     clearPlanBtn.addEventListener("click", clearCurrentPlan);
     simulateBtn.addEventListener("click", startSimulation);
-
-    themeBtn.addEventListener("click", () => {
-        applyTheme(state.theme === "dark" ? "light" : "dark");
-    });
 
     storyBtn.addEventListener("click", () => storyModal.classList.remove("hidden"));
     document.querySelectorAll("[data-close-modal]").forEach((btn) => {
@@ -409,11 +529,20 @@
     });
 
     // Start
-    try {
-        const savedTheme = localStorage.getItem("donnerkugeln-theme");
-        applyTheme(savedTheme === "light" ? "light" : "dark");
-    } catch (_) {
-        applyTheme("dark");
+    document.documentElement.setAttribute("data-theme", "light");
+    if (window.MintLaufzettel) {
+        window.MintLaufzettel.enforceStepGuard(4, { homeHref: "../index.html" });
     }
-    renderAll();
+    if (loadExamData()) {
+        switchMode("main", true);
+    } else {
+        renderAll();
+    }
+    if (window.MintLaufzettel) {
+        laufzettelCtrl = window.MintLaufzettel.mountStationBar({
+            stepNumber: 4,
+            mountInsideSelector: ".app-shell",
+            homeHref: "../index.html",
+        });
+    }
 })();

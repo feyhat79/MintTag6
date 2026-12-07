@@ -766,6 +766,114 @@
         setupModals();
         loadStage("gitter", false);
         renderEncodePreview();
+
+        const TARGET_WORDS = ["IM", "KRATER", "IST", "ES"];
+        const wordInputs = [
+            document.getElementById("exam-word-1"),
+            document.getElementById("exam-word-2"),
+            document.getElementById("exam-word-3"),
+            document.getElementById("exam-word-4"),
+        ].filter(Boolean);
+        const astroLockBtn = document.getElementById("exam-astro-lock-btn");
+        const astroFailBtn = document.getElementById("exam-astro-fail-btn");
+        const astroFeedback = document.getElementById("exam-astro-feedback");
+        let laufzettelCtrl = null;
+
+        const editDistance = (a, b) => {
+            const m = a.length;
+            const n = b.length;
+            const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+            for (let j = 1; j <= n; j++) dp[0][j] = j;
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                }
+            }
+            return dp[m][n];
+        };
+
+        const refreshExamBox = () => {
+            if (!window.MintLaufzettel || !astroLockBtn) return;
+            const st = window.MintLaufzettel.getState();
+            const existing = st.entries && st.entries[2];
+            if (existing && existing.code) {
+                wordInputs.forEach((inp) => { inp.disabled = true; });
+                astroLockBtn.disabled = true;
+                astroLockBtn.textContent = "✓ Ergebnis eingeloggt";
+                if (astroFailBtn) astroFailBtn.disabled = true;
+                if (astroFeedback) {
+                    astroFeedback.textContent = `Eingeloggt (${existing.summary || "gespeichert"}). Euer A2-Code: ${existing.code}`;
+                }
+            }
+        };
+
+        if (astroLockBtn && wordInputs.length === 4) {
+            astroLockBtn.addEventListener("click", () => {
+                if (!window.MintEinlogg || !window.MintLaufzettel) return;
+                const st = window.MintLaufzettel.getState();
+                if (st.entries && st.entries[2] && st.entries[2].code) return;
+
+                const entered = wordInputs.map((inp) =>
+                    inp.value.trim().toUpperCase().replace(/[^A-ZÄÖÜß]/g, "")
+                );
+                if (entered.some((w) => !w)) {
+                    if (astroFeedback) {
+                        astroFeedback.textContent = "Bitte tragt zuerst alle 4 Lösungswörter ein (oder wählt „Nicht geschafft“).";
+                    }
+                    return;
+                }
+
+                let exactWords = 0;
+                let charErrors = 0;
+                TARGET_WORDS.forEach((target, idx) => {
+                    if (entered[idx] === target) {
+                        exactWords += 1;
+                    } else {
+                        charErrors += editDistance(entered[idx], target);
+                    }
+                });
+
+                const allExact = exactWords === 4 && charErrors === 0;
+                const code = window.MintEinlogg.generateCode(2, allExact, Math.min(63, charErrors));
+                window.MintLaufzettel.recordResult(2, {
+                    code,
+                    summary: "4 Wörter eingeloggt",
+                });
+                refreshExamBox();
+                if (laufzettelCtrl) laufzettelCtrl.refresh();
+            });
+        }
+
+        if (astroFailBtn) {
+            astroFailBtn.addEventListener("click", () => {
+                if (!window.MintEinlogg || !window.MintLaufzettel) return;
+                const st = window.MintLaufzettel.getState();
+                if (st.entries && st.entries[2] && st.entries[2].code) return;
+
+                if (!window.confirm("Seid ihr sicher, dass ihr die Nachricht nicht entschlüsseln konntet? Dann werden Strafpunkte eingetragen und ein A2-Code erzeugt.")) {
+                    return;
+                }
+
+                const code = window.MintEinlogg.generateCode(2, false, 63);
+                window.MintLaufzettel.recordResult(2, {
+                    code,
+                    summary: "Nicht geschafft",
+                });
+                refreshExamBox();
+                if (laufzettelCtrl) laufzettelCtrl.refresh();
+            });
+        }
+
+        if (window.MintLaufzettel) {
+            window.MintLaufzettel.enforceStepGuard(2, { homeHref: "../index.html" });
+            laufzettelCtrl = window.MintLaufzettel.mountStationBar({
+                stepNumber: 2,
+                mountInsideSelector: "#astro-laufzettel-anchor",
+                homeHref: "../index.html",
+            });
+            refreshExamBox();
+        }
     }
 
     init();

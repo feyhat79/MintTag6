@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Das vergiftete Fass – Vorkoster-Simulator</title>
+    <title>4. Das vergiftete Fass – Vorkoster-Simulator</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,16 +21,13 @@
                     </svg>
                 </div>
                 <div class="brand-text">
-                    <h1>Das vergiftete Fass</h1>
-                    <p class="subtitle">Erstelle einen Trink-Plan, der jedes Fass eindeutig verrät</p>
+                    <h1>4. Das vergiftete Fass</h1>
+                    <p class="subtitle">Erstelle einen Trink-Plan, der nach 4 Tagen jedes Fass eindeutig verrät</p>
                 </div>
             </div>
 
             <div class="topbar-actions">
-                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Stationen</a>
-                <button type="button" class="btn btn-secondary btn-compact" id="theme-btn" aria-label="Farbschema wechseln">
-                    <span aria-hidden="true">☀️</span> Hell
-                </button>
+                <a href="../index.html" class="btn btn-secondary btn-compact" style="text-decoration:none;">← Laufzettel</a>
                 <button type="button" class="btn btn-secondary btn-compact" id="story-btn">
                     <span aria-hidden="true">📖</span> Auftrag
                 </button>
@@ -42,13 +39,13 @@
             <section class="panel matrix-panel" aria-label="Trink-Plan">
                 <div class="panel-header">
                     <div>
-                        <h2 id="matrix-title">Trink-Plan: 8 Fässer &amp; 3 Diener</h2>
+                        <h2 id="matrix-title">Übung: 4 Fässer &amp; 2 Diener</h2>
                         <p class="matrix-hint">Tippe auf ein Feld, damit ein Diener einen Tropfen aus diesem Fass probiert (<span aria-hidden="true">🍷</span>).</p>
                     </div>
                     <div class="header-tools">
                         <div class="mode-switch" role="group" aria-label="Variante wählen">
-                            <button type="button" class="mode-pill active" id="mode-main-btn" data-mode="main">8 Fässer · 3 Diener</button>
-                            <button type="button" class="mode-pill" id="mode-simple-btn" data-mode="simple">Vereinfacht: 4 Fässer · 2 Diener</button>
+                            <button type="button" class="mode-pill active" id="mode-simple-btn" data-mode="simple">Übung (4×2)</button>
+                            <button type="button" class="mode-pill" id="mode-main-btn" data-mode="main">Prüfung (8×3 · 1 Versuch)</button>
                         </div>
                         <button type="button" class="btn btn-ghost btn-compact" id="clear-plan-btn">
                             <span aria-hidden="true">🗑️</span> Plan leeren
@@ -69,52 +66,27 @@
                 </div>
             </section>
 
-            <!-- Ergebnis-Bereich -->
-            <section class="bottom-grid">
-                <div class="bottom-left-col">
-                    <div class="panel result-panel" aria-live="polite">
-                        <div class="result-banner neutral" id="result-banner">
-                            <span class="result-icon" id="result-icon">🍷</span>
-                            <div class="result-copy">
-                                <strong id="result-title">Erstelle deinen Trink-Plan!</strong>
-                                <p id="result-desc">
-                                    Wähle oben aus, welcher Diener aus welchen Fässern probiert. Spule dann 4 Tage vor, um deinen Plan zu testen!
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="guess-area hidden" id="guess-area">
-                            <div class="guess-header">
-                                <h3>Welches Fass war vergiftet?</h3>
-                                <span class="day-counter" id="day-counter">Tag 4: Auswertung!</span>
-                            </div>
-                            <div class="servant-results" id="servant-results"></div>
-                            <p class="guess-prompt">Schau in deine Tabelle und tippe auf das passende Fass:</p>
-                            <div class="barrel-pick-grid" id="barrel-pick-grid"></div>
-                        </div>
-                    </div>
-
-                    <div class="tip-box">
-                        <span class="tip-icon-badge" aria-hidden="true">💡</span>
-                        <div class="tip-content">
-                            <strong class="tip-heading">Wichtiger Denk-Tipp</strong>
-                            <p>
-                                Jedes Fass (jede Spalte) braucht ein <strong>eigenes Muster</strong> – und ein Fass darf auch <strong>ohne</strong> Vorkoster bleiben!
-                            </p>
-                        </div>
+            <!-- Ergebnis-Bereich (minimalistisch, volle Breite) -->
+            <section class="panel result-panel" aria-live="polite">
+                <div class="result-banner neutral" id="result-banner">
+                    <span class="result-icon" id="result-icon">🍷</span>
+                    <div class="result-copy">
+                        <strong id="result-title">Erstelle deinen Trink-Plan!</strong>
+                        <p id="result-desc">
+                            Wähle oben aus, welcher Diener aus welchen Fässern probiert. Spule dann 4 Tage vor, um deinen Plan zu testen!
+                        </p>
                     </div>
                 </div>
 
-                <aside class="panel tip-panel" aria-label="Hilfe und Ziel">
-                    <h3>Dein Ziel</h3>
-                    <p class="tip-text" id="goal-text">
-                        Erstelle einen Trinkplan für die <strong>8 Fässer und 3 Diener</strong>, bei dem du nach <strong>4 Tagen immer sicher weißt</strong>, welches Fass vergiftet ist!
-                    </p>
-                    <div class="progress-summary" id="progress-summary">
-                        <span class="progress-label">Prüfung:</span>
-                        <strong id="status-badge">Noch offen</strong>
+                <div class="guess-area hidden" id="guess-area">
+                    <div class="guess-header">
+                        <h3>Welches Fass war vergiftet?</h3>
+                        <span class="day-counter" id="day-counter">Tag 4: Auswertung!</span>
                     </div>
-                </aside>
+                    <div class="servant-results" id="servant-results"></div>
+                    <p class="guess-prompt">Schau in deine Tabelle und tippe auf das passende Fass:</p>
+                    <div class="barrel-pick-grid" id="barrel-pick-grid"></div>
+                </div>
             </section>
         </main>
     </div>
@@ -140,9 +112,6 @@
                     Ein Diener darf aus <strong>mehreren Fässern</strong> jeweils einen Tropfen probieren!<br>
                     Erstelle für die <strong>8 Fässer und 3 Diener</strong> einen Trinkplan, mit dem du nach 4 Tagen <strong>bei jedem beliebigen Fass</strong> sofort erkennst, welches vergiftet war.
                 </blockquote>
-                <p class="story-tip">
-                    <em>Tipp:</em> Achte darauf, dass jede Fass-Spalte in deinem Plan ein eigenes, unverwechselbares Muster hat!
-                </p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-primary" data-close-modal="story-modal">Los geht’s!</button>
@@ -150,6 +119,8 @@
         </div>
     </div>
 
+    <script defer src="../shared/einlogg-code.js"></script>
+    <script defer src="../shared/laufzettel.js"></script>
     <script defer src="app.js"></script>
 </body>
 </html>
